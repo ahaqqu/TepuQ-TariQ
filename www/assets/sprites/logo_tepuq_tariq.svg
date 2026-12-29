@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="badgeBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38C6B6"/>
+      <stop offset="100%" stop-color="#1E9689"/>
+    </linearGradient>
+    <linearGradient id="ringGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE066"/>
+      <stop offset="55%" stop-color="#F4A926"/>
+      <stop offset="100%" stop-color="#E87A24"/>
+    </linearGradient>
+    <linearGradient id="furGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2A45E"/>
+      <stop offset="100%" stop-color="#C07B3A"/>
+    </linearGradient>
+    <filter id="softShadow" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#5C3D1E" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <!-- Playful songket-inspired scalloped outer crest -->
+  <g filter="url(#softShadow)">
+    <!-- 8 decorative songket diamond petals around the emblem -->
+    <g fill="#E85D4A" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round">
+      <polygon points="64,4 73,16 64,24 55,16"/>
+      <polygon points="64,124 73,112 64,104 55,112"/>
+      <polygon points="4,64 16,55 24,64 16,73"/>
+      <polygon points="124,64 112,55 104,64 112,73"/>
+    </g>
+    <g fill="#FFD166" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round">
+      <polygon points="21,21 34,24 34,34 24,34"/>
+      <polygon points="107,21 94,24 94,34 104,34"/>
+      <polygon points="21,107 34,104 34,94 24,94"/>
+      <polygon points="107,107 94,104 94,94 104,94"/>
+    </g>
+
+    <!-- Warm amber-gold outer ring -->
+    <circle cx="64" cy="64" r="49" fill="url(#ringGold)" stroke="#FFFFFF" stroke-width="4.5"/>
+
+    <!-- Inner teal medallion -->
+    <circle cx="64" cy="64" r="41" fill="url(#badgeBg)" stroke="#FFFDF5" stroke-width="3"/>
+  </g>
+
+  <!-- Subtle songket golden sparkle dots inside the medallion rim -->
+  <g fill="#FFE89E" opacity="0.85">
+    <circle cx="64" cy="28" r="2.3"/>
+    <circle cx="90" cy="39" r="2"/>
+    <circle cx="38" cy="39" r="2"/>
+    <circle cx="96" cy="74" r="2"/>
+    <circle cx="32" cy="74" r="2"/>
+  </g>
+
+  <!-- Cute Tarsi (Tarsier) mascot face -->
+  <g transform="translate(64, 67)">
+    <!-- Left & Right big round tarsier ears -->
+    <g>
+      <ellipse cx="-26" cy="-12" rx="13" ry="15" transform="rotate(-24 -26 -12)" fill="#C07B3A" stroke="#7A481E" stroke-width="2.4"/>
+      <ellipse cx="-25" cy="-11" rx="7.5" ry="9.5" transform="rotate(-24 -25 -11)" fill="#FFADAD"/>
+
+      <ellipse cx="26" cy="-12" rx="13" ry="15" transform="rotate(24 26 -12)" fill="#C07B3A" stroke="#7A481E" stroke-width="2.4"/>
+      <ellipse cx="25" cy="-11" rx="7.5" ry="9.5" transform="rotate(24 25 -11)" fill="#FFADAD"/>
+    </g>
+
+    <!-- Head silhouette -->
+    <ellipse cx="0" cy="-1" rx="26" ry="23" fill="url(#furGrad)" stroke="#7A481E" stroke-width="2.6"/>
+
+    <!-- Little head tuft -->
+    <path d="M -5,-23 Q 0,-32 6,-22 Q 2,-26 -5,-23 Z" fill="#E2A45E" stroke="#7A481E" stroke-width="2" stroke-linejoin="round"/>
+
+    <!-- Cream muzzle / face mask -->
+    <ellipse cx="0" cy="8" rx="17" ry="12" fill="#FFF3DC"/>
+
+    <!-- Big expressive tarsier eyes -->
+    <g>
+      <!-- Left eye -->
+      <circle cx="-11" cy="-3" r="10.2" fill="#FFFFFF" stroke="#5C3D1E" stroke-width="2.2"/>
+      <circle cx="-10" cy="-3" r="6.8" fill="#4A2C16"/>
+      <circle cx="-10" cy="-3" r="4.2" fill="#1F120A"/>
+      <circle cx="-12.5" cy="-6" r="2.7" fill="#FFFFFF"/>
+      <circle cx="-7.5" cy="-0.5" r="1.3" fill="#FFFFFF"/>
+
+      <!-- Right eye -->
+      <circle cx="11" cy="-3" r="10.2" fill="#FFFFFF" stroke="#5C3D1E" stroke-width="2.2"/>
+      <circle cx="10" cy="-3" r="6.8" fill="#4A2C16"/>
+      <circle cx="10" cy="-3" r="4.2" fill="#1F120A"/>
+      <circle cx="7.5" cy="-6" r="2.7" fill="#FFFFFF"/>
+      <circle cx="12.5" cy="-0.5" r="1.3" fill="#FFFFFF"/>
+    </g>
+
+    <!-- Rosy coral cheeks -->
+    <ellipse cx="-17" cy="6.5" rx="4.5" ry="2.8" fill="#FF7B7B" opacity="0.72"/>
+    <ellipse cx="17" cy="6.5" rx="4.5" ry="2.8" fill="#FF7B7B" opacity="0.72"/>
+
+    <!-- Tiny cute nose & happy smile -->
+    <ellipse cx="0" cy="4.5" rx="3.4" ry="2.3" fill="#7A481E"/>
+    <path d="M -6,9.5 Q 0,15.5 6,9.5" fill="none" stroke="#5C3D1E" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Playful geometric charm accents (coral star & golden sparkle) -->
+  <path d="M 103,14 L 106,21 L 113,22 L 108,27 L 109,34 L 103,30.5 L 97,34 L 98,27 L 93,22 L 100,21 Z"
+        fill="#FFD166" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="24" cy="24" r="5.5" fill="#E85D4A" stroke="#FFFFFF" stroke-width="2"/>
+</svg>

@@ -1,0 +1,51 @@
+{
+  "tarsi_act_lari": {
+    "files": [
+      {
+        "type": "image",
+        "key": "tarsi_act_lari__f000",
+        "url": "assets/tarsi_act_lari/frame_000.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lari__f001",
+        "url": "assets/tarsi_act_lari/frame_001.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lari__f002",
+        "url": "assets/tarsi_act_lari/frame_002.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lari__f003",
+        "url": "assets/tarsi_act_lari/frame_003.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lari__f004",
+        "url": "assets/tarsi_act_lari/frame_004.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lari__f005",
+        "url": "assets/tarsi_act_lari/frame_005.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lari__f006",
+        "url": "assets/tarsi_act_lari/frame_006.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lari__f007",
+        "url": "assets/tarsi_act_lari/frame_007.png"
+      },
+      {
+        "type": "animation",
+        "key": "tarsi_act_lari__anims",
+        "url": "assets/tarsi_act_lari/animation.json"
+      }
+    ]
+  }
+}

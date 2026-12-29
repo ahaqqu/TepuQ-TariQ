@@ -1,0 +1,31 @@
+{
+  "appName": "TepuQ & TariQ",
+  "appId": "com.ahaqqu.tepuqtariq",
+  "slug": "tepuq-tariq",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "engine": "standard",
+  "orientation": "any",
+  "backgroundColor": "#FFF6DC",
+  "sizeBudgetMB": 180,
+  "mobileBridge": {
+    "keepAwake": true,
+    "hideStatusBar": true,
+    "handleBackButton": true,
+    "pauseAudioOnBackground": true,
+    "respectKioskModeOnBack": true
+  },
+  "splash": {
+    "launchShowDuration": 800,
+    "launchAutoHide": false,
+    "backgroundColor": "#FFF6DC"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#FFF6DC"
+  },
+  "android": {
+    "backgroundColor": "#FFF6DC",
+    "allowMixedContent": false
+  }
+}

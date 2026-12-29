@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build:bridge
+      - run: npm run check:size
+
+      - name: Verify web payload and native XML/plist integrity
+        run: |
+          test -f www/index.html
+          test -f www/dist/bundle.js
+          test -f www/mobile-bridge.js
+          python3 -c '
+          import plistlib, xml.etree.ElementTree as ET
+          ET.parse("android/app/src/main/AndroidManifest.xml")
+          ET.parse("android/app/src/main/res/values/strings.xml")
+          with open("ios/App/App/Info.plist", "rb") as f:
+              plistlib.load(f)
+          print("All Android XML and iOS Info.plist files parsed cleanly.")
+          '
+
+  android-debug:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - run: npm ci
+      - run: npm run build:bridge
+      - run: npx cap sync android
+      - run: npm run apply-config
+
+      - name: Build Android Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Read game slug
+        id: meta
+        run: echo "slug=$(node -p "require('./game.config.json').slug")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.slug }}-android-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14

@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready" content="any">
+  <title>TepuQ &amp; TariQ — Suara, Musik, Mewarnai, Warna, Cari, Tubuh, Ayo, Aktivitas, Ukuran, Garis, Gambar, Bentuk, Hitung, Tulis &amp; Emosi</title>
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+    }
+    @font-face {
+      font-family: 'LilitaOne';
+      src: url('assets/fonts/LilitaOne-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'VarelaRound';
+      src: url('assets/fonts/VarelaRound-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      background: #FFF6DC;
+      scrollbar-width: none;
+    }
+    body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      background: #FFF6DC;
+      font-family: 'VarelaRound', sans-serif;
+      scrollbar-width: none;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    html.in-game,
+    body.in-game {
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      background: #FFF6DC;
+    }
+    #parent-settings-backdrop,
+    #minigame-settings-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 50, 31, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    #parent-settings-backdrop.open,
+    #minigame-settings-backdrop.open {
+      display: flex;
+    }
+    .settings-group.hidden {
+      display: none;
+    }
+    .settings-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: #FFFDF5;
+      border: 4px solid #F7C97E;
+      border-radius: 28px;
+      box-shadow: 0 12px 0 rgba(217, 152, 56, 0.35), 0 18px 36px rgba(74, 50, 31, 0.25);
+      padding: 20px 22px 18px;
+      color: #4A321F;
+    }
+    .settings-title {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 26px;
+      color: #E85D4A;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .settings-group {
+      margin-bottom: 14px;
+    }
+    .settings-label {
+      display: block;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 17px;
+      color: #5C3D1E;
+      margin-bottom: 6px;
+    }
+    .settings-hint {
+      font-size: 13px;
+      color: #7A5B3E;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+    .settings-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 18px;
+      color: #4A321F;
+      background: #FFFFFF;
+      border: 3px solid #E5BE8A;
+      border-radius: 16px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .settings-input:focus {
+      border-color: #F4A926;
+    }
+    .limit-pills {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .limit-pills-hitung {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .limit-pill {
+      height: 44px;
+      border-radius: 14px;
+      border: 3px solid #E5BE8A;
+      background: #FFFFFF;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 18px;
+      color: #5C3D1E;
+      cursor: pointer;
+    }
+    .limit-pill.active {
+      background: #F4A926;
+      border-color: #C98212;
+      color: #FFFFFF;
+    }
+    .limit-pills-hitung .limit-pill.active {
+      background: #5B7CFA;
+      border-color: #3D5CE0;
+      color: #FFFFFF;
+    }
+    .settings-toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #FFFFFF;
+      border: 3px solid #E5BE8A;
+      border-radius: 16px;
+      cursor: pointer;
+      min-height: 50px;
+    }
+    .settings-toggle-row:has(input:checked) {
+      border-color: #52C488;
+      background: #F2FBF6;
+    }
+    .settings-checkbox {
+      width: 24px;
+      height: 24px;
+      accent-color: #52C488;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .settings-toggle-text {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 17px;
+      color: #5C3D1E;
+      line-height: 1.2;
+    }
+    .settings-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .settings-btn {
+      flex: 1;
+      height: 48px;
+      border-radius: 24px;
+      border: 3px solid #FFFFFF;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 19px;
+      cursor: pointer;
+    }
+    .settings-btn-cancel {
+      background: #EFE4D2;
+      color: #6B4E31;
+      box-shadow: 0 4px 0 #D4C1A5;
+    }
+    .settings-btn-save {
+      background: #52C488;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #2B9348;
+    }
+
+    /* ================= MAIN MENU HORIZONTAL SHELVES OVERLAY ================= */
+    #main-menu-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        0
+        max(10px, env(safe-area-inset-bottom))
+        0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #main-menu-overlay.hidden {
+      display: none;
+    }
+
+    .menu-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+      pointer-events: auto;
+      position: relative;
+      z-index: 20;
+    }
+
+    .menu-brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      position: relative;
+    }
+
+    /* Integrated, polished Logo + Title + Tagline lockup */
+    #menu-logo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFF3D4 100%);
+      border: 3.5px solid #F7C97E;
+      box-shadow: 0 5px 0 rgba(209, 146, 46, 0.34), 0 8px 18px rgba(74, 50, 31, 0.12);
+      padding: 6px 18px 6px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.14s ease;
+      position: relative;
+      text-align: left;
+      min-width: 0;
+    }
+    #menu-logo-btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+    #menu-logo-btn.tarsi-bounce {
+      animation: tarsiPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    @keyframes tarsiPop {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.06) rotate(-2deg); }
+      65% { transform: scale(0.98) rotate(1.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .menu-logo-img-wrap {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      flex-shrink: 0;
+      margin: -4px 0 -4px -2px;
+    }
+    .menu-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 0 rgba(120, 84, 46, 0.18));
+      animation: logoBob 3.4s ease-in-out infinite;
+    }
+    @keyframes logoBob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-3px) rotate(2deg); }
+    }
+
+    .menu-brand-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .menu-title-text {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: clamp(26px, 3.4vw, 38px);
+      line-height: 1.02;
+      color: #E85D4A;
+      -webkit-text-stroke: 5px #FFFFFF;
+      paint-order: stroke fill;
+      text-shadow: 0 3px 0 rgba(120, 84, 46, 0.18);
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+    .menu-title-amp {
+      color: #1E9689;
+      margin: 0 2px;
+    }
+    .menu-title-tariq {
+      color: #EB7A24;
+    }
+
+    .menu-tagline {
+      display: block;
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #7A542E;
+      line-height: 1.15;
+      letter-spacing: 0.1px;
+      white-space: nowrap;
+    }
+
+    /* Lively interactive Tarsi mascot buddy right beside the brand lockup */
+    #menu-tarsi-buddy {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 50% 62%, rgba(255, 224, 130, 0.55) 0%, rgba(255, 224, 130, 0) 70%);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #menu-tarsi-buddy-img {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      transform-origin: 50% 88%;
+      filter: drop-shadow(0 4px 5px rgba(74, 50, 31, 0.18));
+      animation: tarsiIdleFloat 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes tarsiIdleFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg) scale(1); }
+      50% { transform: translateY(-4px) rotate(2deg) scale(1.03); }
+    }
+
+    /* 4 varied playful dance animations for main menu Tarsi */
+    #menu-tarsi-buddy.dance-wave #menu-tarsi-buddy-img {
+      animation: tarsiDanceWave 1.45s ease-in-out;
+    }
+    @keyframes tarsiDanceWave {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      18% { transform: translateY(-7px) rotate(-14deg) scale(1.08); }
+      38% { transform: translateY(-3px) rotate(13deg) scale(1.06); }
+      58% { transform: translateY(-7px) rotate(-11deg) scale(1.08); }
+      78% { transform: translateY(-2px) rotate(9deg) scale(1.04); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+
+    #menu-tarsi-buddy.dance-shimmy #menu-tarsi-buddy-img {
+      animation: tarsiDanceShimmy 1.45s ease-in-out;
+    }
+    @keyframes tarsiDanceShimmy {
+      0% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+      15% { transform: translate(-5px, -3px) scale(1.08, 0.94) rotate(-8deg); }
+      32% { transform: translate(5px, -5px) scale(0.95, 1.08) rotate(8deg); }
+      50% { transform: translate(-5px, -3px) scale(1.08, 0.94) rotate(-8deg); }
+      68% { transform: translate(5px, -6px) scale(0.96, 1.07) rotate(8deg); }
+      85% { transform: translate(-2px, -2px) scale(1.04, 0.97) rotate(-4deg); }
+      100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+    }
+
+    #menu-tarsi-buddy.dance-peekaboo #menu-tarsi-buddy-img {
+      animation: tarsiDancePeekaboo 1.45s cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+    @keyframes tarsiDancePeekaboo {
+      0% { transform: translateY(0) scale(1) rotate(0deg); }
+      22% { transform: translateY(10px) scale(0.82, 0.72) rotate(-12deg); }
+      48% { transform: translateY(-10px) scale(1.12, 1.12) rotate(360deg); }
+      72% { transform: translateY(-2px) scale(1.05, 0.95) rotate(352deg); }
+      100% { transform: translateY(0) scale(1) rotate(360deg); }
+    }
+
+    #menu-tarsi-buddy.dance-jumpclap #menu-tarsi-buddy-img {
+      animation: tarsiDanceJumpClap 1.45s cubic-bezier(0.28, 1.35, 0.4, 1);
+    }
+    @keyframes tarsiDanceJumpClap {
+      0% { transform: translateY(0) scale(1, 1); }
+      14% { transform: translateY(4px) scale(1.12, 0.86); }
+      34% { transform: translateY(-14px) scale(0.94, 1.12) rotate(-6deg); }
+      52% { transform: translateY(3px) scale(1.1, 0.88) rotate(0deg); }
+      72% { transform: translateY(-12px) scale(0.95, 1.1) rotate(6deg); }
+      88% { transform: translateY(2px) scale(1.05, 0.95); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+
+    .menu-tarsi-sparkle {
+      position: absolute;
+      font-size: 14px;
+      line-height: 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .menu-tarsi-sparkle-1 { top: -2px; right: -2px; }
+    .menu-tarsi-sparkle-2 { bottom: 4px; left: -4px; font-size: 12px; }
+    #menu-tarsi-buddy.is-dancing .menu-tarsi-sparkle {
+      opacity: 1;
+      animation: sparklePop 0.9s ease-in-out infinite;
+    }
+    @keyframes sparklePop {
+      0%, 100% { transform: scale(0.85) rotate(-10deg); }
+      50% { transform: scale(1.25) rotate(12deg); }
+    }
+
+    .menu-logo-sound-dot {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFD166;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 0 rgba(180, 120, 20, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .menu-top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    #menu-settings-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 16px 0 12px;
+      border-radius: 999px;
+      background: #FFFDF5;
+      border: 3.5px solid #F7C97E;
+      box-shadow: 0 3px 0 rgba(120, 84, 46, 0.18);
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 16px;
+      color: #5C3D1E;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease;
+    }
+    #menu-settings-btn:active {
+      transform: translateY(2px);
+    }
+    .menu-gear-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .menu-settings-prefix {
+      color: #9A7348;
+      font-size: 14px;
+    }
+
+    #menu-mute-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #FFFDF5;
+      border: 3.5px solid #F7C97E;
+      box-shadow: 0 3px 0 rgba(120, 84, 46, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    #menu-mute-btn:active {
+      transform: translateY(2px);
+    }
+    #menu-mute-btn.is-muted {
+      background: #FF9C9C;
+      border-color: #E56B6B;
+    }
+    #menu-mute-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Subtle parent-only long-press unlock control shown ONLY in Kiosk Mode */
+    #menu-kiosk-unlock-wrap {
+      display: none;
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #menu-kiosk-unlock-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 253, 245, 0.72);
+      border: 2.5px solid rgba(229, 190, 138, 0.65);
+      box-shadow: 0 2px 6px rgba(74, 50, 31, 0.10);
+      color: #8C6B4A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      opacity: 0.62;
+      transition: opacity 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    #menu-kiosk-unlock-btn.is-holding {
+      opacity: 1;
+      background: #FFF2D6;
+      border-color: #52C488;
+      color: #5C3D1E;
+      transform: scale(1.04);
+    }
+    .kiosk-lock-icon {
+      width: 19px;
+      height: 19px;
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .kiosk-lock-ring {
+      position: absolute;
+      inset: -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
+      transform: rotate(-90deg);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    #menu-kiosk-unlock-btn.is-holding .kiosk-lock-ring {
+      opacity: 1;
+    }
+    .kiosk-lock-ring-bg {
+      fill: none;
+      stroke: rgba(232, 93, 74, 0.22);
+      stroke-width: 4;
+    }
+    .kiosk-lock-ring-fg {
+      fill: none;
+      stroke: #52C488;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 132;
+      stroke-dashoffset: 132;
+    }
+    #menu-kiosk-unlock-btn.is-holding .kiosk-lock-ring-fg {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1.5s linear;
+    }
+    #menu-kiosk-unlock-hint {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      background: rgba(74, 50, 31, 0.92);
+      border: 2px solid #F7C97E;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 12.5px;
+      color: #FFFDF5;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 40;
+    }
+    #menu-kiosk-unlock-hint.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Strict Kiosk Mode: hide Settings, Sound mute/unmute, and Favorite star toggles */
+    #main-menu-overlay.kiosk-mode #menu-settings-btn,
+    #main-menu-overlay.kiosk-mode #menu-mute-btn,
+    #main-menu-overlay.kiosk-mode .menu-fav-btn {
+      display: none !important;
+    }
+    #main-menu-overlay.kiosk-mode #menu-kiosk-unlock-wrap {
+      display: flex;
+    }
+    #main-menu-overlay.kiosk-mode .menu-card-info {
+      padding-right: 4px;
+    }
+
+    /* Shelves vertical container */
+    #menu-shelves {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 4px 0 18px;
+      pointer-events: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(232, 155, 30, 0.5) transparent;
+    }
+
+    .menu-shelf {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .menu-shelf.hidden {
+      display: none;
+    }
+
+    .menu-shelf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+    }
+
+    .menu-shelf-title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px 5px 12px;
+      border-radius: 999px;
+      border: 3px solid #F7C97E;
+      box-shadow: 0 3px 0 rgba(120, 84, 46, 0.14);
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 18px;
+      line-height: 1.1;
+    }
+    .menu-shelf-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+    .menu-shelf-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: inherit;
+    }
+
+    .menu-shelf-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .menu-shelf-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2.5px solid #F7C97E;
+      background: rgba(255, 253, 245, 0.94);
+      box-shadow: 0 2px 0 rgba(120, 84, 46, 0.16);
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 22px;
+      line-height: 1;
+      color: #6B4E31;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .menu-shelf-arrow:hover {
+      background: #FFF3D1;
+    }
+    .menu-shelf-arrow:active {
+      transform: scale(0.92);
+    }
+
+    /* Horizontal swipeable shelf track */
+    .menu-shelf-track {
+      display: flex;
+      flex-direction: row;
+      gap: 14px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: max(16px, env(safe-area-inset-left));
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      padding: 4px max(20px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+      scrollbar-width: none;
+    }
+    .menu-shelf-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Chunky toddler-friendly game card — entire card is the tap target, Tarsi is enlarged & uniform */
+    .menu-game-card {
+      position: relative;
+      flex: 0 0 auto;
+      width: 196px;
+      scroll-snap-align: start;
+      border-radius: 28px;
+      background: var(--card-bg, #FFFDF5);
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 6px 0 var(--card-border, #F7C97E), 0 10px 18px rgba(74, 50, 31, 0.12);
+      transition: transform 0.15s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    .menu-game-card:hover {
+      transform: translateY(-2px);
+    }
+    .menu-game-card:active {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    .menu-card-launch {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 10px 10px 12px;
+      background: transparent;
+      border: none;
+      border-radius: 24px;
+      cursor: pointer;
+      touch-action: pan-x pan-y;
+      text-align: center;
+      color: #4A321F;
+    }
+
+    .menu-card-art {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    .menu-card-tarsi-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform-origin: 50% 88%;
+      filter: drop-shadow(0 5px 5px rgba(74, 50, 31, 0.14));
+      will-change: transform;
+    }
+
+    /* Subtle top-left pictorial cue accent (opposite top-right favorite star) */
+    .menu-card-cue {
+      position: absolute;
+      top: 0;
+      left: -6px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(74, 50, 31, 0.14));
+      animation: cueBob 2.6s ease-in-out infinite;
+    }
+    .menu-card-cue svg {
+      width: 30px;
+      height: 30px;
+    }
+    .menu-cue-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 2px solid #FFFFFF;
+      color: #FFFFFF;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 13px;
+      line-height: 1;
+      letter-spacing: 0.4px;
+    }
+    @keyframes cueBob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.07); }
+    }
+
+    /* Per-mini-game subtle looping animations so toddlers recognize each game without reading */
+    .menu-card-anim-suara .menu-card-tarsi-img {
+      animation: cardListen 2.8s ease-in-out infinite;
+    }
+    @keyframes cardListen {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      35% { transform: rotate(-5deg) scale(1.04); }
+      70% { transform: rotate(3deg) scale(1.02); }
+    }
+
+    .menu-card-anim-kenal_warna .menu-card-tarsi-img {
+      animation: cardFloat 3.0s ease-in-out infinite;
+    }
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+
+    .menu-card-anim-cari .menu-card-tarsi-img {
+      animation: cardSearch 3.2s ease-in-out infinite;
+    }
+    @keyframes cardSearch {
+      0%, 100% { transform: translateX(0) rotate(-3deg); }
+      50% { transform: translateX(4px) rotate(4deg) scale(1.03); }
+    }
+
+    .menu-card-anim-tubuh .menu-card-tarsi-img {
+      animation: cardBoing 2.6s ease-in-out infinite;
+    }
+    @keyframes cardBoing {
+      0%, 100% { transform: scale(1, 1) rotate(0deg); }
+      30% { transform: scale(1.05, 0.96) rotate(-3deg); }
+      60% { transform: scale(0.97, 1.05) rotate(3deg); }
+    }
+
+    .menu-card-anim-ayo .menu-card-tarsi-img {
+      animation: cardJump 1.8s cubic-bezier(0.32, 1.25, 0.48, 1) infinite;
+    }
+    @keyframes cardJump {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      18% { transform: translateY(2px) scale(1.06, 0.94); }
+      45% { transform: translateY(-8px) scale(0.96, 1.06); }
+      72% { transform: translateY(0) scale(1.03, 0.97); }
+    }
+
+    .menu-card-anim-aktivitas .menu-card-tarsi-img {
+      animation: cardBrush 1.9s ease-in-out infinite;
+    }
+    @keyframes cardBrush {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-3px) rotate(-3deg); }
+      50% { transform: translateX(3px) rotate(3deg); }
+      75% { transform: translateX(-2px) rotate(-2deg); }
+    }
+
+    .menu-card-anim-ukuran .menu-card-tarsi-img {
+      animation: cardUkuran 2.6s ease-in-out infinite;
+    }
+    @keyframes cardUkuran {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      50% { transform: scale(1.06) rotate(2.5deg); }
+    }
+
+    .menu-card-anim-makan .menu-card-tarsi-img {
+      animation: cardMakan 2.3s ease-in-out infinite;
+    }
+    @keyframes cardMakan {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      30% { transform: translateY(-4px) scale(1.05, 0.96); }
+      60% { transform: translateY(-2px) scale(0.97, 1.05); }
+    }
+
+    .menu-card-anim-bereskan .menu-card-tarsi-img {
+      animation: cardBereskan 2.8s ease-in-out infinite;
+    }
+    @keyframes cardBereskan {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-5px); }
+    }
+
+    .menu-card-anim-bayangan .menu-card-tarsi-img {
+      animation: cardBayangan 2.6s ease-in-out infinite;
+    }
+    @keyframes cardBayangan {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      50% { transform: scale(1.05) rotate(3deg) translateY(-3px); }
+    }
+
+    .menu-card-anim-rutinitas .menu-card-tarsi-img {
+      animation: cardRutinitas 2.4s ease-in-out infinite;
+    }
+    @keyframes cardRutinitas {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-4px) rotate(-3deg); }
+      70% { transform: translateY(-2px) rotate(3deg); }
+    }
+
+    .menu-card-anim-hitung .menu-card-tarsi-img {
+      animation: cardCount 2.4s ease-in-out infinite;
+    }
+    @keyframes cardCount {
+      0%, 100% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(-4px) rotate(-2deg) scale(1.03); }
+      50% { transform: translateY(0) scale(1); }
+      75% { transform: translateY(-4px) rotate(2deg) scale(1.03); }
+    }
+
+    .menu-card-anim-rasa .menu-card-tarsi-img {
+      animation: cardEmote 2.7s ease-in-out infinite;
+    }
+    @keyframes cardEmote {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      30% { transform: rotate(-5deg) scale(1.04); }
+      65% { transform: rotate(5deg) scale(1.04); }
+    }
+
+    .menu-card-anim-musik .menu-card-tarsi-img {
+      animation: cardMusik 1.5s ease-in-out infinite;
+    }
+    @keyframes cardMusik {
+      0%, 100% { transform: rotate(-4deg) translateY(0); }
+      25% { transform: rotate(4deg) translateY(-4px); }
+      50% { transform: rotate(-4deg) translateY(0); }
+      75% { transform: rotate(4deg) translateY(-4px); }
+    }
+
+    .menu-card-anim-warna .menu-card-tarsi-img {
+      animation: cardPaint 2.8s ease-in-out infinite;
+    }
+    @keyframes cardPaint {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      50% { transform: rotate(4deg) translateY(-4px); }
+    }
+
+    .menu-card-anim-garis .menu-card-tarsi-img {
+      animation: cardTrace 2.9s ease-in-out infinite;
+    }
+    @keyframes cardTrace {
+      0%, 100% { transform: translate(0, 0) rotate(-2deg); }
+      50% { transform: translate(4px, -4px) rotate(3deg); }
+    }
+
+    .menu-card-anim-gambar .menu-card-tarsi-img {
+      animation: cardDraw 2.6s ease-in-out infinite;
+    }
+    @keyframes cardDraw {
+      0%, 100% { transform: rotate(-2deg) scale(1); }
+      50% { transform: rotate(3deg) translateY(-3px) scale(1.03); }
+    }
+
+    .menu-card-anim-bentuk .menu-card-tarsi-img {
+      animation: cardShape 2.7s ease-in-out infinite;
+    }
+    @keyframes cardShape {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-5px) rotate(3deg); }
+    }
+
+    .menu-card-anim-tulis .menu-card-tarsi-img {
+      animation: cardWrite 2.5s ease-in-out infinite;
+    }
+    @keyframes cardWrite {
+      0%, 100% { transform: rotate(-2deg) translateX(0); }
+      50% { transform: rotate(3deg) translateX(3px); }
+    }
+
+    .menu-card-info {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding-top: 2px;
+    }
+
+    .menu-card-title {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 19px;
+      line-height: 1.12;
+      color: #4A321F;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+
+    .menu-card-sub {
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 13px;
+      line-height: 1.2;
+      color: #7A5B3E;
+    }
+
+    /* Parent-friendly Favorite Star button (44x44px hit target) */
+    .menu-fav-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      z-index: 3;
+      padding: 0;
+    }
+    .menu-fav-btn::before {
+      content: '';
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 253, 245, 0.92);
+      border: 2.5px solid rgba(229, 190, 138, 0.75);
+      box-shadow: 0 2px 6px rgba(74, 50, 31, 0.12);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .menu-fav-btn.is-fav::before {
+      background: #FFF9DB;
+      border-color: #F4B942;
+    }
+    .menu-fav-btn svg {
+      position: relative;
+      z-index: 1;
+      width: 21px;
+      height: 21px;
+      transition: transform 0.15s ease;
+    }
+    .menu-fav-btn:active svg {
+      transform: scale(0.85);
+    }
+    .menu-fav-btn.pop svg {
+      animation: starPop 0.36s cubic-bezier(0.22, 1.5, 0.36, 1);
+    }
+    @keyframes starPop {
+      0% { transform: scale(0.75) rotate(-18deg); }
+      55% { transform: scale(1.28) rotate(10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* Hide desktop chevron arrows on touch devices */
+    @media (pointer: coarse) {
+      .menu-shelf-nav {
+        display: none;
+      }
+    }
+
+    /* ================= MOBILE PORTRAIT (e.g. 390x844) ================= */
+    @media (max-width: 600px) {
+      .menu-header {
+        padding: 2px 10px 8px 10px;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .menu-brand-wrap {
+        flex: 1 1 auto;
+        gap: 6px;
+      }
+      #menu-logo-btn {
+        gap: 8px;
+        padding: 5px 12px 5px 6px;
+        border-width: 3px;
+        max-width: 100%;
+      }
+      .menu-logo-img-wrap {
+        width: 56px;
+        height: 56px;
+        margin: -2px 0;
+      }
+      .menu-title-text {
+        font-size: 22px;
+        -webkit-text-stroke: 4px #FFFFFF;
+      }
+      .menu-tagline {
+        font-size: 11px;
+        white-space: normal;
+        line-height: 1.12;
+      }
+      #menu-tarsi-buddy {
+        width: 58px;
+        height: 58px;
+      }
+      #menu-tarsi-buddy-img {
+        width: 56px;
+        height: 56px;
+      }
+      .menu-logo-sound-dot {
+        width: 18px;
+        height: 18px;
+        font-size: 9px;
+      }
+      .menu-top-controls {
+        gap: 6px;
+      }
+      #menu-settings-btn {
+        height: 44px;
+        padding: 0 11px 0 8px;
+        font-size: 14px;
+        gap: 5px;
+      }
+      .menu-settings-prefix {
+        display: none;
+      }
+      #menu-mute-btn {
+        width: 44px;
+        height: 44px;
+      }
+      #menu-shelves {
+        gap: 14px;
+        padding: 4px 0 18px;
+      }
+      .menu-shelf-head {
+        padding: 0 14px;
+      }
+      .menu-shelf-title-pill {
+        font-size: 17px;
+        padding: 5px 12px;
+      }
+      .menu-shelf-track {
+        gap: 12px;
+        padding: 4px 16px 10px 14px;
+        scroll-padding-inline: 14px;
+      }
+      .menu-game-card {
+        width: 162px;
+        border-radius: 24px;
+      }
+      .menu-card-launch {
+        padding: 8px 8px 10px;
+        gap: 3px;
+      }
+      .menu-card-art {
+        width: 128px;
+        height: 128px;
+      }
+      .menu-card-cue svg {
+        width: 26px;
+        height: 26px;
+      }
+      .menu-card-title {
+        font-size: 17px;
+      }
+      .menu-card-sub {
+        font-size: 12.5px;
+      }
+    }
+
+    /* ================= MOBILE LANDSCAPE (e.g. 844x390) ================= */
+    @media (max-height: 470px) {
+      #main-menu-overlay {
+        padding-top: max(6px, env(safe-area-inset-top));
+        padding-bottom: max(4px, env(safe-area-inset-bottom));
+      }
+      .menu-header {
+        padding: 0 max(14px, env(safe-area-inset-right)) 4px max(14px, env(safe-area-inset-left));
+        flex-wrap: nowrap;
+      }
+      #menu-logo-btn {
+        gap: 9px;
+        padding: 4px 14px 4px 6px;
+        border-width: 3px;
+        box-shadow: 0 3px 0 rgba(209, 146, 46, 0.3);
+      }
+      .menu-logo-img-wrap {
+        width: 48px;
+        height: 48px;
+        margin: -2px 0;
+      }
+      .menu-title-text {
+        font-size: 23px;
+        -webkit-text-stroke: 4px #FFFFFF;
+      }
+      .menu-tagline {
+        font-size: 11px;
+      }
+      #menu-tarsi-buddy {
+        width: 54px;
+        height: 54px;
+      }
+      #menu-tarsi-buddy-img {
+        width: 52px;
+        height: 52px;
+      }
+      .menu-logo-sound-dot {
+        width: 17px;
+        height: 17px;
+        font-size: 9px;
+      }
+      #menu-settings-btn {
+        height: 44px;
+        padding: 0 12px 0 9px;
+        font-size: 14px;
+      }
+      #menu-mute-btn {
+        width: 44px;
+        height: 44px;
+      }
+      #menu-shelves {
+        gap: 8px;
+        padding: 2px 0 10px;
+      }
+      .menu-shelf {
+        gap: 4px;
+      }
+      .menu-shelf-title-pill {
+        font-size: 15px;
+        padding: 3px 11px;
+        border-width: 2.5px;
+      }
+      .menu-shelf-track {
+        gap: 10px;
+        padding: 2px max(16px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+      }
+      .menu-game-card {
+        width: 214px;
+        border-radius: 22px;
+        border-width: 3px;
+        box-shadow: 0 4px 0 var(--card-border, #F7C97E), 0 6px 12px rgba(74, 50, 31, 0.10);
+      }
+      .menu-card-launch {
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+        padding: 6px 10px 6px 8px;
+        gap: 8px;
+      }
+      .menu-card-art {
+        width: 88px;
+        height: 88px;
+        flex-shrink: 0;
+      }
+      .menu-card-cue {
+        left: -2px;
+        top: -2px;
+      }
+      .menu-card-cue svg {
+        width: 22px;
+        height: 22px;
+      }
+      .menu-cue-pill {
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+      .menu-card-info {
+        align-items: flex-start;
+        gap: 2px;
+        padding-right: 32px;
+      }
+      .menu-card-title {
+        font-size: 16px;
+      }
+      .menu-card-sub {
+        font-size: 12px;
+      }
+      .menu-fav-btn {
+        top: 0;
+        right: 0;
+        width: 44px;
+        height: 44px;
+      }
+      .menu-fav-btn::before {
+        width: 30px;
+        height: 30px;
+      }
+      .menu-fav-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="TepuQ &amp; TariQ"></canvas>
+
+  <div id="main-menu-overlay" aria-label="Menu Utama TepuQ &amp; TariQ">
+    <header class="menu-header">
+      <div class="menu-brand-wrap">
+        <button type="button" id="menu-logo-btn" aria-label="TepuQ dan TariQ — Sapa Tarsi">
+          <span class="menu-logo-img-wrap">
+            <img class="menu-logo-img" src="assets/sprites/logo_tepuq_tariq.svg" alt="Logo TepuQ &amp; TariQ" draggable="false">
+          </span>
+          <span class="menu-brand-text">
+            <span class="menu-title-text">TepuQ <span class="menu-title-amp">&amp;</span> <span class="menu-title-tariq">TariQ</span></span>
+            <span class="menu-tagline">Main Sambil Belajar Bersama Tarsi!</span>
+          </span>
+        </button>
+        <button type="button" id="menu-tarsi-buddy" aria-label="Sapa dan menari bersama Tarsi">
+          <img id="menu-tarsi-buddy-img" src="assets/sprites/mascot_idle.png" alt="Tarsi" draggable="false">
+          <span class="menu-tarsi-sparkle menu-tarsi-sparkle-1" aria-hidden="true">✨</span>
+          <span class="menu-tarsi-sparkle menu-tarsi-sparkle-2" aria-hidden="true">⭐</span>
+          <span class="menu-logo-sound-dot" aria-hidden="true">🔊</span>
+        </button>
+      </div>
+      <div class="menu-top-controls">
+        <button type="button" id="menu-settings-btn" aria-label="Pengaturan Orang Tua">
+          <svg class="menu-gear-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="7" fill="#E89B1E" />
+            <g fill="#E89B1E">
+              <rect x="10.4" y="1.6" width="3.2" height="4.2" rx="1.2" />
+              <rect x="10.4" y="18.2" width="3.2" height="4.2" rx="1.2" />
+              <rect x="1.6" y="10.4" width="4.2" height="3.2" rx="1.2" />
+              <rect x="18.2" y="10.4" width="4.2" height="3.2" rx="1.2" />
+              <rect x="10.4" y="1.6" width="3.2" height="4.2" rx="1.2" transform="rotate(45 12 12)" />
+              <rect x="10.4" y="18.2" width="3.2" height="4.2" rx="1.2" transform="rotate(45 12 12)" />
+              <rect x="1.6" y="10.4" width="4.2" height="3.2" rx="1.2" transform="rotate(45 12 12)" />
+              <rect x="18.2" y="10.4" width="4.2" height="3.2" rx="1.2" transform="rotate(45 12 12)" />
+            </g>
+            <circle cx="12" cy="12" r="3.4" fill="#FFFDF5" />
+          </svg>
+          <span class="menu-settings-prefix">Nama:</span>
+          <span id="menu-child-name">Qila</span>
+        </button>
+        <button type="button" id="menu-mute-btn" aria-label="Matikan suara"></button>
+        <div id="menu-kiosk-unlock-wrap">
+          <button type="button" id="menu-kiosk-unlock-btn" aria-label="Tahan 1,5 detik untuk Pengaturan Orang Tua">
+            <svg class="kiosk-lock-ring" viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="kiosk-lock-ring-bg" cx="24" cy="24" r="21" />
+              <circle class="kiosk-lock-ring-fg" cx="24" cy="24" r="21" />
+            </svg>
+            <svg class="kiosk-lock-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <rect x="5.5" y="10.5" width="13" height="10" rx="2.6" fill="currentColor" />
+              <circle cx="12" cy="15.2" r="1.4" fill="#FFFDF5" />
+            </svg>
+          </button>
+          <div id="menu-kiosk-unlock-hint" role="status" aria-live="polite">Tahan 1,5 detik untuk Pengaturan</div>
+        </div>
+      </div>
+    </header>
+
+    <main id="menu-shelves" aria-label="Rak Permainan"></main>
+  </div>
+
+  <div id="parent-settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="settings-card">
+      <h2 id="settings-modal-title" class="settings-title">Pengaturan Orang Tua</h2>
+      <div class="settings-group">
+        <label for="child-name-input" class="settings-label">Nama Anak</label>
+        <input id="child-name-input" class="settings-input" type="text" maxlength="20" placeholder="Qila" autocomplete="off">
+        <p class="settings-hint">Dipakai untuk pujian personal yang hangat saat bermain.</p>
+      </div>
+      <div class="settings-group">
+        <label for="device-speech-checkbox" class="settings-toggle-row">
+          <input id="device-speech-checkbox" class="settings-checkbox" type="checkbox">
+          <span class="settings-toggle-text">Suara Perangkat</span>
+        </label>
+        <p class="settings-hint">Gunakan suara perangkat untuk menyebut nama anak saat perayaan.</p>
+      </div>
+      <div class="settings-group">
+        <label for="kiosk-mode-checkbox" class="settings-toggle-row">
+          <input id="kiosk-mode-checkbox" class="settings-checkbox" type="checkbox">
+          <span class="settings-toggle-text">Mode Kiosk (Aman untuk Anak)</span>
+        </label>
+        <p class="settings-hint">Sembunyikan pengaturan, tombol suara, dan tombol favorit. Tahan tombol Rumah atau Gembok selama 1,5 detik untuk keluar atau membuka pengaturan.</p>
+      </div>
+      <div class="settings-actions">
+        <button type="button" id="settings-cancel-btn" class="settings-btn settings-btn-cancel">Tutup</button>
+        <button type="button" id="settings-save-btn" class="settings-btn settings-btn-save">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="minigame-settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="minigame-settings-title">
+    <div class="settings-card">
+      <h2 id="minigame-settings-title" class="settings-title">Pengaturan Permainan</h2>
+      <div id="minigame-setting-tubuh" class="settings-group hidden">
+        <span class="settings-label">Batas Bagian Tubuh</span>
+        <div id="tubuh-limit-pills" class="limit-pills">
+          <button type="button" class="limit-pill" data-limit="5">5</button>
+          <button type="button" class="limit-pill" data-limit="6">6</button>
+          <button type="button" class="limit-pill" data-limit="7">7</button>
+          <button type="button" class="limit-pill" data-limit="8">8</button>
+          <button type="button" class="limit-pill" data-limit="9">9</button>
+          <button type="button" class="limit-pill" data-limit="10">10</button>
+        </div>
+        <p class="settings-hint">Mulai dari 5 bagian, lalu bertambah otomatis sampai batas pilihanmu.</p>
+      </div>
+      <div id="minigame-setting-hitung" class="settings-group hidden">
+        <span class="settings-label">Batas Hitungan</span>
+        <div id="hitung-limit-pills" class="limit-pills limit-pills-hitung">
+          <button type="button" class="limit-pill" data-limit="3">3</button>
+          <button type="button" class="limit-pill" data-limit="4">4</button>
+          <button type="button" class="limit-pill" data-limit="5">5</button>
+          <button type="button" class="limit-pill" data-limit="6">6</button>
+          <button type="button" class="limit-pill" data-limit="7">7</button>
+          <button type="button" class="limit-pill" data-limit="8">8</button>
+          <button type="button" class="limit-pill" data-limit="9">9</button>
+          <button type="button" class="limit-pill" data-limit="10">10</button>
+        </div>
+        <p class="settings-hint">Mulai dari 2 benda, lalu bertambah satu setiap ronde sampai batas pilihanmu.</p>
+      </div>
+      <div class="settings-actions">
+        <button type="button" id="minigame-settings-cancel-btn" class="settings-btn settings-btn-cancel">Tutup</button>
+        <button type="button" id="minigame-settings-save-btn" class="settings-btn settings-btn-save">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="mobile-bridge.js"></script>
+  <script src="dist/bundle.js"></script>
+</body>
+</html>
