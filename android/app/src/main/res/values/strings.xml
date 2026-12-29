@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TepuQ &amp; TariQ</string>
+    <string name="title_activity_main">TepuQ &amp; TariQ</string>
+    <string name="package_name">com.ahaqqu.tepuqtariq</string>
+    <string name="custom_url_scheme">com.ahaqqu.tepuqtariq</string>
+</resources>

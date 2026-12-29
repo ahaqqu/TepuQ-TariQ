@@ -1,0 +1,56 @@
+{
+  "tarsi_act_lompat": {
+    "files": [
+      {
+        "type": "image",
+        "key": "tarsi_act_lompat__f000",
+        "url": "assets/tarsi_act_lompat/frame_000.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lompat__f001",
+        "url": "assets/tarsi_act_lompat/frame_001.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lompat__f002",
+        "url": "assets/tarsi_act_lompat/frame_002.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lompat__f003",
+        "url": "assets/tarsi_act_lompat/frame_003.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lompat__f004",
+        "url": "assets/tarsi_act_lompat/frame_004.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lompat__f005",
+        "url": "assets/tarsi_act_lompat/frame_005.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lompat__f006",
+        "url": "assets/tarsi_act_lompat/frame_006.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lompat__f007",
+        "url": "assets/tarsi_act_lompat/frame_007.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_lompat__f008",
+        "url": "assets/tarsi_act_lompat/frame_008.png"
+      },
+      {
+        "type": "animation",
+        "key": "tarsi_act_lompat__anims",
+        "url": "assets/tarsi_act_lompat/animation.json"
+      }
+    ]
+  }
+}

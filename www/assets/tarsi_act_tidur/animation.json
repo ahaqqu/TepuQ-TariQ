@@ -1,0 +1,82 @@
+{
+  "anims": [
+    {
+      "key": "tarsi_act_tidur",
+      "type": "frame",
+      "frameRate": 10,
+      "repeat": -1,
+      "frames": [
+        {
+          "key": "tarsi_act_tidur__f000",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f001",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f002",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f003",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f004",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f005",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f006",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f007",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f008",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f009",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f010",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f011",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f012",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_tidur__f013",
+          "frame": "__BASE"
+        }
+      ]
+    }
+  ],
+  "textureSize": [
+    512,
+    512
+  ],
+  "contentBox": [
+    98,
+    237,
+    414,
+    508
+  ],
+  "origin": [
+    0.5,
+    0.9922
+  ]
+}

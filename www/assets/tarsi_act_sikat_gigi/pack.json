@@ -1,0 +1,56 @@
+{
+  "tarsi_act_sikat_gigi": {
+    "files": [
+      {
+        "type": "image",
+        "key": "tarsi_act_sikat_gigi__f000",
+        "url": "assets/tarsi_act_sikat_gigi/frame_000.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_sikat_gigi__f001",
+        "url": "assets/tarsi_act_sikat_gigi/frame_001.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_sikat_gigi__f002",
+        "url": "assets/tarsi_act_sikat_gigi/frame_002.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_sikat_gigi__f003",
+        "url": "assets/tarsi_act_sikat_gigi/frame_003.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_sikat_gigi__f004",
+        "url": "assets/tarsi_act_sikat_gigi/frame_004.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_sikat_gigi__f005",
+        "url": "assets/tarsi_act_sikat_gigi/frame_005.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_sikat_gigi__f006",
+        "url": "assets/tarsi_act_sikat_gigi/frame_006.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_sikat_gigi__f007",
+        "url": "assets/tarsi_act_sikat_gigi/frame_007.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_act_sikat_gigi__f008",
+        "url": "assets/tarsi_act_sikat_gigi/frame_008.png"
+      },
+      {
+        "type": "animation",
+        "key": "tarsi_act_sikat_gigi__anims",
+        "url": "assets/tarsi_act_sikat_gigi/animation.json"
+      }
+    ]
+  }
+}

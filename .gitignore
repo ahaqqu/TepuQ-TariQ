@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Signing & secrets (NEVER commit!)
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+key.properties
+google-play-key.json
+AuthKey_*.p8
+
+# Android build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+android/.cxx/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+
+# iOS build outputs & CocoaPods
+ios/DerivedData/
+ios/App/Pods/
+ios/App/build/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+*.xcarchive
+*.ipa
+
+# Logs
+npm-debug.log*
+yarn-error.log*

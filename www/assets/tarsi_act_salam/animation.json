@@ -1,0 +1,66 @@
+{
+  "anims": [
+    {
+      "key": "tarsi_act_salam",
+      "type": "frame",
+      "frameRate": 10,
+      "repeat": -1,
+      "frames": [
+        {
+          "key": "tarsi_act_salam__f000",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_salam__f001",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_salam__f002",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_salam__f003",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_salam__f004",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_salam__f005",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_salam__f006",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_salam__f007",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_salam__f008",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_act_salam__f009",
+          "frame": "__BASE"
+        }
+      ]
+    }
+  ],
+  "textureSize": [
+    512,
+    512
+  ],
+  "contentBox": [
+    101,
+    193,
+    411,
+    508
+  ],
+  "origin": [
+    0.5,
+    0.9922
+  ]
+}

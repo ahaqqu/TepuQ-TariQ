@@ -1,0 +1,90 @@
+{
+  "anims": [
+    {
+      "key": "tarsi_sabar",
+      "type": "frame",
+      "frameRate": 10,
+      "repeat": -1,
+      "frames": [
+        {
+          "key": "tarsi_sabar__f000",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f001",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f002",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f003",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f004",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f005",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f006",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f007",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f008",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f009",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f010",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f011",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f012",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f013",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f014",
+          "frame": "__BASE"
+        },
+        {
+          "key": "tarsi_sabar__f015",
+          "frame": "__BASE"
+        }
+      ]
+    }
+  ],
+  "textureSize": [
+    512,
+    512
+  ],
+  "contentBox": [
+    107,
+    191,
+    405,
+    508
+  ],
+  "origin": [
+    0.5,
+    0.9922
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "tepuq-tariq-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable Pillowfort Standard -> Android & iOS mobile shell (TepuQ & TariQ)",
+  "scripts": {
+    "import": "node scripts/import-pillowfort.mjs",
+    "build:bridge": "node scripts/build-bridge.mjs",
+    "apply-config": "node scripts/apply-config.mjs",
+    "assets:generate": "capacitor-assets generate --assetPath resources --android --ios",
+    "sync": "npm run build:bridge && npx cap sync && npm run apply-config",
+    "preview": "node scripts/preview.mjs",
+    "check:size": "node scripts/check-size.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@capacitor/status-bar": "^9.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.8.3"
+  }
+}

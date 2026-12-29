@@ -1,0 +1,91 @@
+{
+  "tarsi_sabar": {
+    "files": [
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f000",
+        "url": "assets/tarsi_sabar/frame_000.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f001",
+        "url": "assets/tarsi_sabar/frame_001.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f002",
+        "url": "assets/tarsi_sabar/frame_002.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f003",
+        "url": "assets/tarsi_sabar/frame_003.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f004",
+        "url": "assets/tarsi_sabar/frame_004.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f005",
+        "url": "assets/tarsi_sabar/frame_005.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f006",
+        "url": "assets/tarsi_sabar/frame_006.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f007",
+        "url": "assets/tarsi_sabar/frame_007.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f008",
+        "url": "assets/tarsi_sabar/frame_008.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f009",
+        "url": "assets/tarsi_sabar/frame_009.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f010",
+        "url": "assets/tarsi_sabar/frame_010.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f011",
+        "url": "assets/tarsi_sabar/frame_011.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f012",
+        "url": "assets/tarsi_sabar/frame_012.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f013",
+        "url": "assets/tarsi_sabar/frame_013.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f014",
+        "url": "assets/tarsi_sabar/frame_014.png"
+      },
+      {
+        "type": "image",
+        "key": "tarsi_sabar__f015",
+        "url": "assets/tarsi_sabar/frame_015.png"
+      },
+      {
+        "type": "animation",
+        "key": "tarsi_sabar__anims",
+        "url": "assets/tarsi_sabar/animation.json"
+      }
+    ]
+  }
+}
