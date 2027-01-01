@@ -73,9 +73,9 @@ Without secrets, GitHub Actions still runs verification, builds a sideloadable *
 ### iOS (App Store Connect / TestFlight — Built on `macos-latest`)
 
 1. In [Apple Developer Portal](https://developer.apple.com/account):
-   - Register App ID `com.ahaqqu.tepuqtariq`.
+   - Register App ID `com.wniseries.tepuq`.
    - Create an **Apple Distribution** certificate and export as `.p12`.
-   - Create an **App Store** provisioning profile for `com.ahaqqu.tepuqtariq` (`.mobileprovision`).
+   - Create an **App Store** provisioning profile for `com.wniseries.tepuq` (`.mobileprovision`).
    - Encode both:
      ```bash
      base64 -w0 dist-cert.p12

@@ -1,4 +1,4 @@
-package com.ahaqqu.tepuqtariq;
+package com.wniseries.tepuq;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
