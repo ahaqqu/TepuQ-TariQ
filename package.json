@@ -11,7 +11,8 @@
     "sync": "npm run build:bridge && npx cap sync && npm run apply-config",
     "preview": "node scripts/preview.mjs",
     "check:size": "node scripts/check-size.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "release": "bash scripts/release.sh"
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "^9.0.0",

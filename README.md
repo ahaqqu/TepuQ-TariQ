@@ -16,12 +16,11 @@ Reusable Capacitor 9 wrapper that turns any **Pillowfort Standard** `.zip` expor
    ```bash
    npm run preview
    ```
-4. Bump `version` and `versionCode` in `game.config.json`, run `npm run apply-config`, commit, tag, and push:
+4. Release in one command (never bump anything by hand):
    ```bash
-   git add -A && git commit -m "chore: update game to v1.0.1"
-   git tag v1.0.1 && git push origin main --tags
+   npm run release -- 1.0.2
    ```
-   GitHub Actions automatically builds **Android** (`ubuntu-latest`) and **iOS** (`macos-latest`).
+   `scripts/release.sh` bumps `version` in `game.config.json`, auto-increments `versionCode`, runs `apply-config`, **verifies** `build.gradle` and `project.pbxproj` actually picked the values up, commits, tags, and pushes. Pushing the tag triggers the GitHub Actions store builds (Android on `ubuntu-latest`, iOS on `macos-latest`). The script refuses to run on a dirty tree, with an already-used tag, on a non-increasing version, or when local `main` is behind `origin/main` — so the tag always matches the artifact.
 
 ---
 
