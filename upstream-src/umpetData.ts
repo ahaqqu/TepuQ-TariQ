@@ -2,6 +2,9 @@ import type {
   UmpetAnimalDefinition,
   UmpetAnimalKind,
   UmpetHidingSpotKind,
+  UmpetRoomRoundConfig,
+  UmpetRoomSceneDef,
+  UmpetRoomSceneId,
   UmpetRoundConfig,
   UmpetSpotDefinition,
 } from './types';
@@ -33,6 +36,137 @@ export const UMPET_SPOT_DEFS: Record<UmpetHidingSpotKind, UmpetSpotDefinition> =
     accentColor: '#4EA8DE',
     bgTint: '#ECF7FF',
     borderColor: '#98CDF0',
+  },
+};
+
+export const UMPET_ROOM_SCENES: Record<UmpetRoomSceneId, UmpetRoomSceneDef> = {
+  ruang_tamu: {
+    id: 'ruang_tamu',
+    label: 'Ruang Tamu',
+    imagePath: 'assets/backgrounds/umpet_env_ruang_tamu.png',
+    topBgColor: '#F5E7CE',
+    bottomBgColor: '#E5BE8A',
+    spots: [
+      {
+        id: 'gorden',
+        label: 'Gorden',
+        nx: 0.19,
+        ny: 0.45,
+        nw: 0.11,
+        nh: 0.42,
+        peekX: 0.21,
+        peekY: 0.44,
+        peekScale: 0.9,
+      },
+      {
+        id: 'sofa',
+        label: 'Sofa',
+        nx: 0.37,
+        ny: 0.56,
+        nw: 0.30,
+        nh: 0.28,
+        peekX: 0.37,
+        peekY: 0.41,
+        peekScale: 1.05,
+      },
+      {
+        id: 'meja',
+        label: 'Meja',
+        nx: 0.515,
+        ny: 0.72,
+        nw: 0.22,
+        nh: 0.22,
+        peekX: 0.515,
+        peekY: 0.65,
+        peekScale: 0.95,
+      },
+      {
+        id: 'tanaman',
+        label: 'Tanaman',
+        nx: 0.73,
+        ny: 0.48,
+        nw: 0.14,
+        nh: 0.34,
+        peekX: 0.73,
+        peekY: 0.35,
+        peekScale: 0.95,
+      },
+      {
+        id: 'kotak_mainan',
+        label: 'Kotak Mainan',
+        nx: 0.82,
+        ny: 0.63,
+        nw: 0.12,
+        nh: 0.22,
+        peekX: 0.82,
+        peekY: 0.53,
+        peekScale: 0.92,
+      },
+    ],
+  },
+  taman: {
+    id: 'taman',
+    label: 'Taman Ceria',
+    imagePath: 'assets/backgrounds/umpet_env_taman.png',
+    topBgColor: '#C9E9F7',
+    bottomBgColor: '#A9C97B',
+    spots: [
+      {
+        id: 'pohon',
+        label: 'Pohon',
+        nx: 0.14,
+        ny: 0.58,
+        nw: 0.16,
+        nh: 0.40,
+        peekX: 0.17,
+        peekY: 0.53,
+        peekScale: 0.95,
+      },
+      {
+        id: 'rumah_kayu',
+        label: 'Rumah Kayu',
+        nx: 0.33,
+        ny: 0.54,
+        nw: 0.22,
+        nh: 0.34,
+        peekX: 0.33,
+        peekY: 0.38,
+        peekScale: 1.0,
+      },
+      {
+        id: 'semak_bunga',
+        label: 'Semak Bunga',
+        nx: 0.51,
+        ny: 0.79,
+        nw: 0.22,
+        nh: 0.24,
+        peekX: 0.51,
+        peekY: 0.68,
+        peekScale: 1.02,
+      },
+      {
+        id: 'bangku',
+        label: 'Bangku',
+        nx: 0.67,
+        ny: 0.59,
+        nw: 0.18,
+        nh: 0.22,
+        peekX: 0.67,
+        peekY: 0.49,
+        peekScale: 0.96,
+      },
+      {
+        id: 'tenda',
+        label: 'Tenda',
+        nx: 0.84,
+        ny: 0.60,
+        nw: 0.22,
+        nh: 0.40,
+        peekX: 0.84,
+        peekY: 0.45,
+        peekScale: 1.0,
+      },
+    ],
   },
 };
 
@@ -233,10 +367,61 @@ export const UMPET_ROUNDS: UmpetRoundConfig[] = [
   },
 ];
 
+export const UMPET_ROOM_ROUNDS: UmpetRoomRoundConfig[] = [
+  // --- Set 1: Ruang Tamu & Taman ---
+  { id: 0, sceneId: 'ruang_tamu', targetAnimal: 'kucing', targetSpotId: 'sofa' },
+  { id: 1, sceneId: 'ruang_tamu', targetAnimal: 'kelinci', targetSpotId: 'tanaman' },
+  { id: 2, sceneId: 'taman', targetAnimal: 'anjing', targetSpotId: 'rumah_kayu' },
+  { id: 3, sceneId: 'taman', targetAnimal: 'bebek', targetSpotId: 'semak_bunga' },
+  {
+    id: 4,
+    sceneId: 'ruang_tamu',
+    targetAnimal: 'rusa',
+    targetSpotId: 'gorden',
+    isSetEnd: true,
+    offscreenPrompt: UMPET_OFFSCREEN_PROMPT,
+  },
+
+  // --- Set 2 ---
+  { id: 5, sceneId: 'taman', targetAnimal: 'sapi', targetSpotId: 'tenda' },
+  { id: 6, sceneId: 'ruang_tamu', targetAnimal: 'anjing', targetSpotId: 'meja' },
+  { id: 7, sceneId: 'taman', targetAnimal: 'kelinci', targetSpotId: 'pohon' },
+  { id: 8, sceneId: 'ruang_tamu', targetAnimal: 'bebek', targetSpotId: 'kotak_mainan' },
+  {
+    id: 9,
+    sceneId: 'taman',
+    targetAnimal: 'kucing',
+    targetSpotId: 'bangku',
+    isSetEnd: true,
+    offscreenPrompt: UMPET_OFFSCREEN_PROMPT,
+  },
+
+  // --- Set 3 ---
+  { id: 10, sceneId: 'ruang_tamu', targetAnimal: 'sapi', targetSpotId: 'sofa' },
+  { id: 11, sceneId: 'taman', targetAnimal: 'rusa', targetSpotId: 'semak_bunga' },
+  { id: 12, sceneId: 'ruang_tamu', targetAnimal: 'kelinci', targetSpotId: 'kotak_mainan' },
+  { id: 13, sceneId: 'taman', targetAnimal: 'anjing', targetSpotId: 'tenda' },
+  {
+    id: 14,
+    sceneId: 'ruang_tamu',
+    targetAnimal: 'kucing',
+    targetSpotId: 'tanaman',
+    isSetEnd: true,
+    offscreenPrompt: UMPET_OFFSCREEN_PROMPT,
+  },
+];
+
 export function getUmpetRoundConfig(index: number): UmpetRoundConfig {
   const safe =
     ((Math.floor(index) % UMPET_ROUNDS.length) + UMPET_ROUNDS.length) % UMPET_ROUNDS.length;
   return UMPET_ROUNDS[safe];
+}
+
+export function getUmpetRoomRoundConfig(index: number): UmpetRoomRoundConfig {
+  const safe =
+    ((Math.floor(index) % UMPET_ROOM_ROUNDS.length) + UMPET_ROOM_ROUNDS.length) %
+    UMPET_ROOM_ROUNDS.length;
+  return UMPET_ROOM_ROUNDS[safe];
 }
 
 export function getUmpetSetBounds(index: number): {

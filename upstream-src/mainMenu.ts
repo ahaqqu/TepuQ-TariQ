@@ -336,11 +336,14 @@ const DANCE_CLASSES = [
 export interface MainMenuCallbacks {
   onLaunchGame: (id: ActiveGame) => void;
   onToggleFavorite: (id: ActiveGame) => boolean;
+  onOpenTrophyGallery: () => void;
   onOpenSettings: () => void;
   onToggleMute: () => void;
   onLogoTap: (voiceKey?: string, voiceFallback?: string) => void;
   onFirstInteraction: () => void;
   isMuted: () => boolean;
+  getStars: () => number;
+  getUnopenedStickerCount?: () => number;
 }
 
 const STAR_SVG_FILLED = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 5.92 6.53.95-4.73 4.61 1.12 6.51L12 17.32l-5.84 3.07 1.12-6.51L2.55 9.27l6.53-.95L12 2.4z" fill="#FFD166" stroke="#D98A12" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
@@ -353,6 +356,7 @@ export class MainMenuController {
   private root: HTMLElement | null;
   private shelvesEl: HTMLElement | null;
   private settingsNameEl: HTMLElement | null;
+  private trophyStarsEl: HTMLElement | null;
   private muteBtnEl: HTMLButtonElement | null;
   private kioskUnlockBtnEl: HTMLButtonElement | null;
   private kioskUnlockHintEl: HTMLElement | null;
@@ -374,6 +378,7 @@ export class MainMenuController {
     this.root = document.getElementById('main-menu-overlay');
     this.shelvesEl = document.getElementById('menu-shelves');
     this.settingsNameEl = document.getElementById('menu-child-name');
+    this.trophyStarsEl = document.getElementById('menu-trophy-stars');
     this.muteBtnEl = document.getElementById('menu-mute-btn') as HTMLButtonElement | null;
     this.kioskUnlockBtnEl = document.getElementById(
       'menu-kiosk-unlock-btn'
@@ -415,6 +420,15 @@ export class MainMenuController {
   }
 
   private bindHeaderEvents(): void {
+    const trophyBtn = document.getElementById('menu-trophy-btn');
+    if (trophyBtn) {
+      trophyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // Always accessible, including in Kiosk Mode!
+        this.callbacks.onOpenTrophyGallery();
+      });
+    }
+
     const settingsBtn = document.getElementById('menu-settings-btn');
     if (settingsBtn) {
       settingsBtn.addEventListener('click', (e) => {
@@ -508,6 +522,7 @@ export class MainMenuController {
             return;
           }
           if (
+            target?.closest('#menu-trophy-btn') ||
             target?.closest('#menu-mute-btn') ||
             target?.closest('#menu-kiosk-unlock-btn') ||
             target?.closest('#menu-logo-btn') ||
@@ -585,6 +600,15 @@ export class MainMenuController {
     }
     if (this.settingsNameEl) {
       this.settingsNameEl.textContent = getChildName();
+    }
+    if (this.trophyStarsEl) {
+      this.trophyStarsEl.textContent = String(Math.max(0, Math.floor(this.callbacks.getStars())));
+    }
+    const giftDot = document.getElementById('menu-trophy-gift-dot');
+    if (giftDot) {
+      const unopenedCount = this.callbacks.getUnopenedStickerCount?.() ?? 0;
+      giftDot.classList.toggle('visible', unopenedCount > 0);
+      giftDot.textContent = unopenedCount > 1 ? `🎁 ${unopenedCount}` : '🎁';
     }
     if (this.muteBtnEl) {
       const muted = this.callbacks.isMuted();

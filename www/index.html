@@ -490,6 +490,745 @@
       flex-shrink: 0;
     }
 
+    #menu-trophy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 48px;
+      padding: 0 14px 0 11px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFF7D1 0%, #FFE082 100%);
+      border: 3.5px solid #F4A926;
+      box-shadow: 0 4px 0 rgba(201, 130, 18, 0.35), 0 6px 14px rgba(74, 50, 31, 0.12);
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 16px;
+      color: #6B3F00;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease;
+    }
+    #menu-trophy-btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+    .menu-trophy-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .menu-trophy-star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FFFDF5;
+      border: 2px solid #F4A926;
+      font-size: 14px;
+      color: #C47608;
+      line-height: 1.1;
+    }
+
+    /* ================= TROPHY & STICKER GALLERY MODAL ================= */
+    #trophy-gallery-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 50, 31, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      z-index: 35;
+    }
+    #trophy-gallery-backdrop.open {
+      display: flex;
+    }
+    .trophy-modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      background: #FFFDF5;
+      border: 5px solid #F7C97E;
+      border-radius: 32px;
+      box-shadow: 0 12px 0 rgba(217, 152, 56, 0.36), 0 22px 44px rgba(74, 50, 31, 0.28);
+      overflow: hidden;
+      color: #4A321F;
+    }
+    .trophy-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px 12px;
+      background: linear-gradient(180deg, #FFF6D6 0%, #FFEBB3 100%);
+      border-bottom: 3px solid #F7C97E;
+      flex-shrink: 0;
+    }
+    .trophy-modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .trophy-modal-title {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: clamp(21px, 3.2vw, 28px);
+      color: #D96B0F;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #trophy-close-btn {
+      min-width: 48px;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 3px solid #FFFFFF;
+      background: #FF6B6B;
+      color: #FFFFFF;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 17px;
+      box-shadow: 0 4px 0 #C94141;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+    #trophy-close-btn:active {
+      transform: translateY(2px);
+    }
+    .trophy-modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .trophy-hero-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 22px;
+      background: linear-gradient(90deg, #FFF9E2 0%, #FFF1C2 50%, #FFF9E2 100%);
+      border: 3px solid #F7C97E;
+    }
+    .trophy-hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 3px solid #F4A926;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 20px;
+      color: #8C4E00;
+      box-shadow: 0 3px 0 rgba(201, 130, 18, 0.22);
+    }
+    .trophy-hero-pill-stickers {
+      border-color: #52C488;
+      color: #1E7A4C;
+    }
+    .trophy-section-label {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 19px;
+      color: #5C3D1E;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .trophy-milestones-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .trophy-cup-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: 22px;
+      background: var(--cup-bg, #FFF8E3);
+      border: 3.5px solid var(--cup-border, #F7C97E);
+      box-shadow: 0 4px 0 rgba(120, 84, 46, 0.16);
+      cursor: pointer;
+      touch-action: manipulation;
+      min-height: 112px;
+      overflow: visible;
+    }
+    .trophy-cup-card.is-locked {
+      opacity: 0.78;
+    }
+    .trophy-cup-svg {
+      width: 54px;
+      height: 54px;
+      display: block;
+    }
+    .trophy-cup-svg svg {
+      width: 100%;
+      height: 100%;
+    }
+    .trophy-cup-name {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 14px;
+      color: #4A321F;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .trophy-cup-req {
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7A5B3E;
+    }
+    .trophy-stickers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+    }
+    .trophy-sticker-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 10px 8px 8px;
+      border-radius: 22px;
+      background: var(--stk-bg, #FFFDF5);
+      border: 3.5px solid var(--stk-border, #F7C97E);
+      box-shadow: 0 4px 0 rgba(120, 84, 46, 0.14);
+      cursor: pointer;
+      touch-action: manipulation;
+      min-height: 118px;
+      overflow: visible;
+    }
+    .trophy-sticker-art {
+      width: 72px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .trophy-sticker-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 3px rgba(74, 50, 31, 0.15));
+    }
+    .trophy-sticker-card.is-locked .trophy-sticker-art img {
+      filter: brightness(0) opacity(0.2);
+    }
+    .trophy-sticker-name {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 13px;
+      line-height: 1.12;
+      color: #4A321F;
+      text-align: center;
+    }
+    .trophy-sticker-card.is-locked .trophy-sticker-name {
+      color: #9A846B;
+    }
+    .trophy-sticker-badge,
+    .trophy-sticker-lock {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      font-size: 15px;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .trophy-celebrate-bounce {
+      animation: trophyBounce 0.52s cubic-bezier(0.22, 1.5, 0.36, 1);
+    }
+    @keyframes trophyBounce {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.14) rotate(-5deg); }
+      65% { transform: scale(0.95) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .trophy-locked-wiggle {
+      animation: trophyWiggle 0.38s ease-in-out;
+    }
+    @keyframes trophyWiggle {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-4px) rotate(-3deg); }
+      75% { transform: translateX(4px) rotate(3deg); }
+    }
+    .trophy-sparkle-pop {
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      font-size: 18px;
+      line-height: 1;
+      pointer-events: none;
+      z-index: 10;
+      animation: trophySparkleFly 0.65s ease-out forwards;
+    }
+    @keyframes trophySparkleFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      70% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -24px))) scale(1.18); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -24px) - 8px)) scale(0.75); }
+    }
+
+    /* Main menu Trophy button gift notification badge */
+    #menu-trophy-btn {
+      position: relative;
+      overflow: visible;
+    }
+    #menu-trophy-gift-dot {
+      display: none;
+      position: absolute;
+      top: -9px;
+      right: -8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FF7B54 0%, #FF4D4D 100%);
+      border: 2.5px solid #FFFFFF;
+      color: #FFFFFF;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 12px;
+      line-height: 1.15;
+      box-shadow: 0 3px 0 rgba(173, 38, 38, 0.38);
+      pointer-events: none;
+      animation: giftBadgeHop 1.4s ease-in-out infinite;
+    }
+    #menu-trophy-gift-dot.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    @keyframes giftBadgeHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-4px) scale(1.08); }
+      55% { transform: translateY(0) scale(0.96); }
+    }
+
+    /* Wrapped gift card inside Galeri Piala sticker grid */
+    .trophy-sticker-card.is-gift {
+      background: linear-gradient(180deg, #FFFDF2 0%, #FFEBB3 100%);
+      border-color: #FF9F43;
+      box-shadow: 0 4px 0 rgba(217, 119, 15, 0.3), 0 0 0 3px rgba(255, 209, 102, 0.35);
+      animation: giftCardPulse 2.1s ease-in-out infinite;
+    }
+    @keyframes giftCardPulse {
+      0%, 100% { box-shadow: 0 4px 0 rgba(217, 119, 15, 0.3), 0 0 0 2px rgba(255, 209, 102, 0.25); }
+      50% { box-shadow: 0 4px 0 rgba(217, 119, 15, 0.36), 0 0 0 6px rgba(255, 209, 102, 0.55); }
+    }
+    .trophy-gift-pill {
+      position: absolute;
+      top: -8px;
+      right: -5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FF7B54 0%, #EE4B4B 100%);
+      border: 2.5px solid #FFFFFF;
+      color: #FFFFFF;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 11px;
+      line-height: 1.15;
+      box-shadow: 0 2px 0 rgba(168, 36, 36, 0.32);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .trophy-mini-gift-svg {
+      width: 68px;
+      height: 68px;
+      overflow: visible;
+      filter: drop-shadow(0 3px 3px rgba(120, 66, 20, 0.2));
+      animation: giftMiniWiggle 1.85s ease-in-out infinite;
+      transform-origin: 50% 80%;
+    }
+    .trophy-mini-gift-svg .mini-gift-lid {
+      transform-origin: 40px 32px;
+      animation: giftMiniLidPeek 1.85s ease-in-out infinite;
+    }
+    @keyframes giftMiniWiggle {
+      0%, 58%, 100% { transform: rotate(0deg) scale(1); }
+      66% { transform: rotate(-6deg) scale(1.04, 0.96); }
+      74% { transform: rotate(6deg) scale(0.97, 1.05); }
+      82% { transform: rotate(-4deg) scale(1.03, 0.98); }
+      90% { transform: rotate(2deg) scale(1); }
+    }
+    @keyframes giftMiniLidPeek {
+      0%, 58%, 100% { transform: translateY(0) rotate(0deg); }
+      70% { transform: translateY(-4px) rotate(-5deg); }
+      82% { transform: translateY(-2px) rotate(4deg); }
+    }
+    .trophy-gift-label {
+      color: #D9531E;
+    }
+
+    /* ================= GIFT-BOX OPENING / CLOSING STAGE OVERLAY ================= */
+    #trophy-gift-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 42;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+      background: rgba(66, 40, 20, 0.62);
+      backdrop-filter: blur(3px);
+    }
+    #trophy-gift-stage.open {
+      display: flex;
+      animation: giftBackdropFade 0.2s ease-out;
+    }
+    @keyframes giftBackdropFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .gift-stage-card {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 20px 18px;
+      border-radius: 32px;
+      background: radial-gradient(circle at 50% 38%, #FFFDF5 0%, #FFF3CE 100%);
+      border: 5px solid #F7C97E;
+      box-shadow: 0 12px 0 rgba(217, 152, 56, 0.42), 0 24px 48px rgba(56, 32, 12, 0.35);
+      overflow: hidden;
+      text-align: center;
+    }
+    .gift-stage-heading {
+      font-family: 'LilitaOne', sans-serif;
+      font-size: clamp(23px, 4.4vw, 30px);
+      color: #E85D4A;
+      line-height: 1.1;
+      text-shadow: 0 2px 0 #FFFFFF;
+      z-index: 2;
+    }
+    .gift-stage-sub {
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #6B4724;
+      line-height: 1.25;
+      min-height: 20px;
+      z-index: 2;
+    }
+    .gift-stage-arena {
+      position: relative;
+      width: 240px;
+      height: 224px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin: 4px 0 2px;
+      z-index: 2;
+    }
+    .gift-sunburst {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 214, 102, 0.45) 0deg 14deg,
+        rgba(255, 245, 200, 0) 14deg 30deg
+      );
+      transform: translate(-50%, -50%) scale(0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease, transform 0.45s cubic-bezier(0.22, 1.35, 0.36, 1);
+      z-index: 0;
+    }
+    #trophy-gift-stage.is-opened .gift-sunburst {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.06);
+      animation: giftSunSpin 14s linear infinite;
+    }
+    @keyframes giftSunSpin {
+      from { transform: translate(-50%, -50%) scale(1.06) rotate(0deg); }
+      to { transform: translate(-50%, -50%) scale(1.06) rotate(360deg); }
+    }
+    #gift-fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 6;
+    }
+    .gift-sparkle-bit {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      font-size: 22px;
+      line-height: 1;
+      opacity: 0;
+      animation: giftSparkleBurst 0.92s cubic-bezier(0.16, 0.88, 0.3, 1) var(--delay, 0ms) forwards;
+    }
+    @keyframes giftSparkleBurst {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(-18deg); }
+      18% { opacity: 1; }
+      72% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -70px))) scale(1.22) rotate(14deg); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -70px) - 14px)) scale(0.7) rotate(28deg); }
+    }
+    .gift-confetti-bit {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 11px;
+      height: 16px;
+      border-radius: 4px;
+      opacity: 0;
+      animation: giftConfettiBurst 0.98s cubic-bezier(0.16, 0.84, 0.34, 1) var(--delay, 0ms) forwards;
+    }
+    @keyframes giftConfettiBurst {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+      15% { opacity: 1; }
+      70% { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -55px))) scale(1) rotate(var(--rot, 180deg)); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -55px) + 34px)) scale(0.85) rotate(calc(var(--rot, 180deg) + 90deg)); }
+    }
+
+    #gift-box-interactive {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 3;
+      transform-origin: 50% 90%;
+    }
+    #trophy-gift-stage.is-shaking #gift-box-interactive {
+      animation: giftStageShake 0.24s ease-in-out infinite;
+    }
+    @keyframes giftStageShake {
+      0%, 100% { transform: rotate(0deg) scale(1, 1); }
+      25% { transform: rotate(-7deg) scale(1.06, 0.94); }
+      55% { transform: rotate(7deg) scale(0.95, 1.07); }
+      80% { transform: rotate(-4deg) scale(1.03, 0.97); }
+    }
+    #trophy-gift-stage.is-landed #gift-box-interactive {
+      animation: giftBoxLand 0.3s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    @keyframes giftBoxLand {
+      0% { transform: scale(1, 1); }
+      35% { transform: scale(1.09, 0.9); }
+      72% { transform: scale(0.97, 1.04); }
+      100% { transform: scale(1, 1); }
+    }
+
+    .gift-sticker-pop {
+      position: absolute;
+      left: 50%;
+      bottom: 66px;
+      width: 124px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, 38px) scale(0.2);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+      transition:
+        transform 0.48s cubic-bezier(0.2, 1.48, 0.36, 1),
+        opacity 0.24s ease;
+    }
+    .gift-sticker-pop img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 10px rgba(102, 58, 18, 0.24));
+    }
+    #trophy-gift-stage.is-opened .gift-sticker-pop {
+      transform: translate(-50%, -44px) scale(1.06);
+      opacity: 1;
+      z-index: 4;
+    }
+    #trophy-gift-stage.is-opened .gift-sticker-pop img {
+      animation: giftStickerFloat 2.4s ease-in-out 0.45s infinite;
+    }
+    @keyframes giftStickerFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg) scale(1); }
+      50% { transform: translateY(-7px) rotate(2.5deg) scale(1.04); }
+    }
+    #trophy-gift-stage.is-closing .gift-sticker-pop {
+      transform: translate(-50%, 42px) scale(0.22);
+      opacity: 0;
+      z-index: 2;
+      transition:
+        transform 0.24s cubic-bezier(0.55, 0.05, 0.75, 0.3),
+        opacity 0.18s ease;
+    }
+
+    #gift-box-base {
+      position: relative;
+      width: 168px;
+      height: 104px;
+      z-index: 3;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 0 rgba(120, 68, 22, 0.18));
+    }
+    #gift-box-base svg,
+    #gift-box-lid svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #gift-box-lid {
+      position: absolute;
+      left: 50%;
+      bottom: 84px;
+      width: 176px;
+      height: 72px;
+      transform: translate(-50%, 0) rotate(0deg);
+      transform-origin: 82% 84%;
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 4px rgba(102, 52, 16, 0.2));
+      transition: transform 0.46s cubic-bezier(0.2, 1.42, 0.35, 1);
+    }
+    #trophy-gift-stage.is-opened #gift-box-lid {
+      transform: translate(-6%, -24px) rotate(42deg) scale(0.84);
+    }
+    #trophy-gift-stage.is-closing #gift-box-lid {
+      transform: translate(-50%, 0) rotate(0deg);
+      transition: transform 0.28s cubic-bezier(0.42, 0, 0.58, 1.2);
+    }
+
+    .gift-ambient-star {
+      position: absolute;
+      font-size: 20px;
+      line-height: 1;
+      opacity: 0;
+      transform: scale(0.4);
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    .gift-ambient-star-1 { left: 18px; top: 24px; }
+    .gift-ambient-star-2 { right: 16px; top: 20px; font-size: 18px; }
+    .gift-ambient-star-3 { left: 10px; top: 96px; font-size: 16px; }
+    .gift-ambient-star-4 { right: 12px; top: 104px; font-size: 17px; }
+    #trophy-gift-stage.is-opened .gift-ambient-star {
+      opacity: 1;
+      transform: scale(1);
+      animation: giftAmbientTwinkle 1.6s ease-in-out infinite;
+    }
+    #trophy-gift-stage.is-opened .gift-ambient-star-2 { animation-delay: 0.35s; }
+    #trophy-gift-stage.is-opened .gift-ambient-star-3 { animation-delay: 0.7s; }
+    #trophy-gift-stage.is-opened .gift-ambient-star-4 { animation-delay: 1.05s; }
+    @keyframes giftAmbientTwinkle {
+      0%, 100% { transform: scale(0.86) rotate(-10deg); opacity: 0.78; }
+      50% { transform: scale(1.22) rotate(12deg); opacity: 1; }
+    }
+
+    .gift-stage-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 4px;
+      z-index: 2;
+    }
+    .gift-stage-btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 3px solid #FFFFFF;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 17px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease;
+    }
+    .gift-stage-btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+    .gift-stage-btn:disabled {
+      opacity: 0.75;
+      cursor: default;
+    }
+    .gift-stage-btn-toggle {
+      background: linear-gradient(180deg, #FFB347 0%, #F48C26 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #C4660E;
+    }
+    .gift-stage-btn-done {
+      background: linear-gradient(180deg, #62D497 0%, #42B87A 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #268754;
+    }
+
+    /* Compact landscape mobile framing for Gift-Box Stage */
+    @media (max-height: 500px) {
+      .gift-stage-card {
+        max-width: 480px;
+        padding: 12px 18px 12px;
+        gap: 6px;
+        border-radius: 26px;
+      }
+      .gift-stage-heading {
+        font-size: 21px;
+      }
+      .gift-stage-sub {
+        font-size: 13px;
+      }
+      .gift-stage-arena {
+        width: 196px;
+        height: 158px;
+        margin: 0;
+      }
+      #gift-box-interactive {
+        width: 156px;
+        height: 152px;
+      }
+      #gift-box-base {
+        width: 132px;
+        height: 82px;
+      }
+      #gift-box-lid {
+        bottom: 66px;
+        width: 138px;
+        height: 56px;
+      }
+      #trophy-gift-stage.is-opened #gift-box-lid {
+        transform: translate(-4%, -16px) rotate(42deg) scale(0.82);
+      }
+      .gift-sticker-pop {
+        bottom: 52px;
+        width: 96px;
+        height: 96px;
+      }
+      #trophy-gift-stage.is-opened .gift-sticker-pop {
+        transform: translate(-50%, -32px) scale(1.04);
+      }
+      .gift-stage-btn {
+        min-height: 44px;
+        font-size: 15px;
+      }
+    }
+
     #menu-settings-btn {
       display: inline-flex;
       align-items: center;
@@ -1150,6 +1889,21 @@
       .menu-top-controls {
         gap: 6px;
       }
+      #menu-trophy-btn {
+        height: 44px;
+        padding: 0 10px 0 8px;
+        font-size: 14px;
+        gap: 5px;
+      }
+      .menu-trophy-label {
+        display: none;
+      }
+      .trophy-milestones-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .trophy-stickers-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
       #menu-settings-btn {
         height: 44px;
         padding: 0 11px 0 8px;
@@ -1243,6 +1997,11 @@
         width: 17px;
         height: 17px;
         font-size: 9px;
+      }
+      #menu-trophy-btn {
+        height: 44px;
+        padding: 0 11px 0 9px;
+        font-size: 14px;
       }
       #menu-settings-btn {
         height: 44px;
@@ -1350,6 +2109,19 @@
         </button>
       </div>
       <div class="menu-top-controls">
+        <button type="button" id="menu-trophy-btn" aria-label="Galeri Piala dan Stiker">
+          <svg class="menu-trophy-icon" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M9 6h14v7c0 4.6-3.1 8.2-7 8.2S9 17.6 9 13V6z" fill="#F4A926" stroke="#B56E08" stroke-width="2" stroke-linejoin="round" />
+            <path d="M9 8.5H5.5c0 3.6 1.6 6.2 4.2 6.8" fill="none" stroke="#B56E08" stroke-width="2" stroke-linecap="round" />
+            <path d="M23 8.5h3.5c0 3.6-1.6 6.2-4.2 6.8" fill="none" stroke="#B56E08" stroke-width="2" stroke-linecap="round" />
+            <rect x="14" y="21" width="4" height="4" rx="1" fill="#F4A926" stroke="#B56E08" stroke-width="1.6" />
+            <rect x="10" y="25" width="12" height="3.8" rx="1.9" fill="#F4A926" stroke="#B56E08" stroke-width="1.8" />
+            <path d="M16 9.5l1.1 2.2 2.4.35-1.75 1.7.42 2.4L16 15l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z" fill="#FFFDF5" />
+          </svg>
+          <span class="menu-trophy-label">Piala</span>
+          <span class="menu-trophy-star-pill">⭐ <span id="menu-trophy-stars">0</span></span>
+          <span id="menu-trophy-gift-dot" aria-hidden="true">🎁</span>
+        </button>
         <button type="button" id="menu-settings-btn" aria-label="Pengaturan Orang Tua">
           <svg class="menu-gear-icon" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="7" fill="#E89B1E" />
@@ -1450,6 +2222,64 @@
       <div class="settings-actions">
         <button type="button" id="minigame-settings-cancel-btn" class="settings-btn settings-btn-cancel">Tutup</button>
         <button type="button" id="minigame-settings-save-btn" class="settings-btn settings-btn-save">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="trophy-gallery-backdrop" role="dialog" aria-modal="true" aria-labelledby="trophy-gallery-title">
+    <div class="trophy-modal-card">
+      <div class="trophy-modal-head">
+        <div class="trophy-modal-title-wrap">
+          <span style="font-size: 28px; line-height: 1;" aria-hidden="true">🏆</span>
+          <h2 id="trophy-gallery-title" class="trophy-modal-title">Galeri Piala</h2>
+        </div>
+        <button type="button" id="trophy-close-btn" aria-label="Tutup Galeri Piala">Tutup</button>
+      </div>
+      <div class="trophy-modal-body">
+        <div class="trophy-hero-bar">
+          <div class="trophy-hero-pill">
+            <span aria-hidden="true">⭐</span>
+            <span id="trophy-total-stars">0 Bintang</span>
+          </div>
+          <div class="trophy-hero-pill trophy-hero-pill-stickers">
+            <span aria-hidden="true">🎨</span>
+            <span id="trophy-sticker-count">0 / 22 Stiker</span>
+          </div>
+        </div>
+        <div>
+          <div class="trophy-section-label"><span aria-hidden="true">🏆</span> Piala Bintang</div>
+          <div id="trophy-milestones-grid" class="trophy-milestones-grid"></div>
+        </div>
+        <div>
+          <div class="trophy-section-label"><span aria-hidden="true">✨</span> Koleksi Stiker</div>
+          <div id="trophy-stickers-grid" class="trophy-stickers-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="trophy-gift-stage" role="dialog" aria-modal="true" aria-labelledby="gift-stage-heading">
+    <div class="gift-stage-card">
+      <h3 id="gift-stage-heading" class="gift-stage-heading">Hore! Stiker Baru!</h3>
+      <p id="gift-stage-sub" class="gift-stage-sub">Ketuk kotak hadiahnya!</p>
+      <div class="gift-stage-arena">
+        <div class="gift-sunburst" aria-hidden="true"></div>
+        <span class="gift-ambient-star gift-ambient-star-1" aria-hidden="true">✨</span>
+        <span class="gift-ambient-star gift-ambient-star-2" aria-hidden="true">⭐</span>
+        <span class="gift-ambient-star gift-ambient-star-3" aria-hidden="true">🌟</span>
+        <span class="gift-ambient-star gift-ambient-star-4" aria-hidden="true">✨</span>
+        <div id="gift-fx-layer" aria-hidden="true"></div>
+        <button type="button" id="gift-box-interactive" aria-label="Buka atau tutup kotak hadiah">
+          <div class="gift-sticker-pop">
+            <img id="gift-sticker-img" src="" alt="Stiker" draggable="false">
+          </div>
+          <div id="gift-box-lid"></div>
+          <div id="gift-box-base"></div>
+        </button>
+      </div>
+      <div class="gift-stage-actions">
+        <button type="button" id="gift-toggle-btn" class="gift-stage-btn gift-stage-btn-toggle">🎁 Tutup Kotak</button>
+        <button type="button" id="gift-done-btn" class="gift-stage-btn gift-stage-btn-done">Selesai</button>
       </div>
     </div>
   </div>

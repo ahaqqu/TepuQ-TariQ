@@ -561,6 +561,8 @@ const VOICE_MANIFEST: Record<string, string> = {
   vo_umpet_win_rusa: 'assets/audio/vo_umpet_win_rusa.mp3',
   vo_umpet_kosong: 'assets/audio/vo_umpet_kosong.mp3',
   vo_umpet_celebrate: 'assets/audio/vo_umpet_celebrate.mp3',
+  vo_umpet_choose_mode: 'assets/audio/vo_umpet_choose_mode.mp3',
+  vo_trophy_open: 'assets/audio/vo_trophy_open.mp3',
   // TariQ Hibur voice lines
   vo_hibur_sit_balon_expr: 'assets/audio/vo_hibur_sit_balon_expr.mp3',
   vo_hibur_sit_hadiah_expr: 'assets/audio/vo_hibur_sit_hadiah_expr.mp3',
@@ -917,6 +919,173 @@ export class GameAudio {
       void ctx.resume().catch(() => {});
     }
     return { context: ctx, sfxGain };
+  }
+
+  /**
+   * Playful soft rattle tick while the gift box wiggles right before popping open.
+   */
+  public playGiftShakeTick(): void {
+    if (this.audio.isMuted()) return;
+    this.audio.unlock();
+    const nodes = this.getWebAudioNodes();
+    if (!nodes) return;
+    const { context: ctx, sfxGain } = nodes;
+    const now = ctx.currentTime;
+
+    const freqs = [880, 1174.66];
+    freqs.forEach((freq, idx) => {
+      const start = now + idx * 0.085;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.18, start + 0.055);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.12, start + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.075);
+      osc.connect(gain);
+      gain.connect(sfxGain);
+      osc.start(start);
+      osc.stop(start + 0.085);
+    });
+  }
+
+  /**
+   * Festive, sparkling Web Audio API sound effect synced with the gift-box lid pop
+   * and new sticker reveal: cork pop + warm chime chord + ascending twinkle arpeggio.
+   */
+  public playGiftOpenSparkle(): void {
+    if (this.audio.isMuted()) return;
+    this.audio.unlock();
+    const nodes = this.getWebAudioNodes();
+    if (!nodes) return;
+    const { context: ctx, sfxGain } = nodes;
+    const now = ctx.currentTime;
+
+    // 1. Cheerful lid pop (rising sine sweep)
+    const popOsc = ctx.createOscillator();
+    const popGain = ctx.createGain();
+    popOsc.type = 'sine';
+    popOsc.frequency.setValueAtTime(260, now);
+    popOsc.frequency.exponentialRampToValueAtTime(760, now + 0.075);
+    popGain.gain.setValueAtTime(0.0001, now);
+    popGain.gain.linearRampToValueAtTime(0.24, now + 0.01);
+    popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+    popOsc.connect(popGain);
+    popGain.connect(sfxGain);
+    popOsc.start(now);
+    popOsc.stop(now + 0.12);
+
+    // 2. Warm festive major-9th bell shimmer chord
+    const chordFreqs = [523.25, 659.25, 783.99, 987.77]; // C5, E5, G5, B5
+    for (const freq of chordFreqs) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + 0.045);
+      gain.gain.setValueAtTime(0.0001, now + 0.045);
+      gain.gain.linearRampToValueAtTime(0.055, now + 0.075);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
+      osc.connect(gain);
+      gain.connect(sfxGain);
+      osc.start(now + 0.045);
+      osc.stop(now + 0.82);
+    }
+
+    // 3. Sparkling ascending celesta/glockenspiel arpeggio
+    const arpFreqs = [1046.5, 1318.51, 1567.98, 1975.53, 2093.0, 2349.32, 2637.02, 3135.96];
+    arpFreqs.forEach((freq, i) => {
+      const start = now + 0.055 + i * 0.052;
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const overtoneGain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 2, start);
+
+      const peak = 0.115 - i * 0.006;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(Math.max(0.05, peak), start + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.36);
+
+      overtoneGain.gain.setValueAtTime(0.0001, start);
+      overtoneGain.gain.linearRampToValueAtTime(Math.max(0.015, peak * 0.28), start + 0.006);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+
+      osc.connect(gain);
+      overtone.connect(overtoneGain);
+      gain.connect(sfxGain);
+      overtoneGain.connect(sfxGain);
+
+      osc.start(start);
+      overtone.start(start);
+      osc.stop(start + 0.38);
+      overtone.stop(start + 0.2);
+    });
+
+    // 4. Delicate fairy-dust high twinkles trailing off
+    const twinkleFreqs = [2637.02, 3520.0, 3135.96, 4186.01];
+    twinkleFreqs.forEach((freq, i) => {
+      const start = now + 0.48 + i * 0.085;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.055, start + 0.007);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+      osc.connect(gain);
+      gain.connect(sfxGain);
+      osc.start(start);
+      osc.stop(start + 0.24);
+    });
+  }
+
+  /**
+   * Cute descending chime + soft lid-shut bloop when closing the gift box.
+   */
+  public playGiftClosePop(): void {
+    if (this.audio.isMuted()) return;
+    this.audio.unlock();
+    const nodes = this.getWebAudioNodes();
+    if (!nodes) return;
+    const { context: ctx, sfxGain } = nodes;
+    const now = ctx.currentTime;
+
+    // Gentle descending 3-note tuck
+    const notes = [783.99, 659.25, 523.25]; // G5, E5, C5
+    notes.forEach((freq, i) => {
+      const start = now + i * 0.052;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.11, start + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+      osc.connect(gain);
+      gain.connect(sfxGain);
+      osc.start(start);
+      osc.stop(start + 0.18);
+    });
+
+    // Soft lid-shut bloop
+    const bloop = ctx.createOscillator();
+    const bloopGain = ctx.createGain();
+    bloop.type = 'sine';
+    bloop.frequency.setValueAtTime(420, now + 0.13);
+    bloop.frequency.exponentialRampToValueAtTime(200, now + 0.21);
+    bloopGain.gain.setValueAtTime(0.0001, now + 0.13);
+    bloopGain.gain.linearRampToValueAtTime(0.18, now + 0.14);
+    bloopGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.23);
+    bloop.connect(bloopGain);
+    bloopGain.connect(sfxGain);
+    bloop.start(now + 0.13);
+    bloop.stop(now + 0.24);
   }
 
   public setBgmDucking(ducked: boolean): void {

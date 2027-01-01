@@ -94,6 +94,9 @@ async function boot(): Promise<void> {
     startUmpet() {
       game.startUmpet();
     },
+    setUmpetMode(mode) {
+      game.setUmpetMode(mode);
+    },
     startHibur() {
       game.startHibur();
     },
@@ -160,8 +163,8 @@ async function boot(): Promise<void> {
     goToRutinitasRound(index: number) {
       game.goToRutinitasRound(index);
     },
-    goToUmpetRound(index: number) {
-      game.goToUmpetRound(index);
+    goToUmpetRound(index: number, mode) {
+      game.goToUmpetRound(index, mode);
     },
     goToHiburRound(index: number) {
       game.goToHiburRound(index);
@@ -189,6 +192,15 @@ async function boot(): Promise<void> {
     },
     toggleFavorite(id) {
       return game.toggleFavorite(id);
+    },
+    openTrophyGallery() {
+      game.openTrophyGallery();
+    },
+    closeTrophyGallery() {
+      game.closeTrophyGallery();
+    },
+    openStickerGift(gameId) {
+      game.openStickerGift(gameId);
     },
     openSettings() {
       game.openSettings();

@@ -4,14 +4,21 @@ import type {
   Rect,
   UmpetAnimalKind,
   UmpetHidingSpotKind,
+  UmpetPlayMode,
+  UmpetRoomRoundConfig,
+  UmpetRoomSceneId,
+  UmpetRoomSpotSpec,
   UmpetRoundConfig,
   UmpetStateSnapshot,
+  UmpetSubPhase,
 } from './types';
 import {
+  getUmpetRoomRoundConfig,
   getUmpetRoundConfig,
   getUmpetSetBounds,
   UMPET_ANIMAL_DEFS,
   UMPET_OFFSCREEN_PROMPT,
+  UMPET_ROOM_SCENES,
   UMPET_SPOT_DEFS,
 } from './umpetData';
 
@@ -24,6 +31,19 @@ interface UmpetSpotInstance {
   emptyChecked: boolean;
   emptyBadgeT: number;
   revealT: number; // 0..1 when target found
+}
+
+interface UmpetRoomSpotInstance {
+  spec: UmpetRoomSpotSpec;
+  hasAnimal: boolean;
+  rect: Rect;
+  peekX: number;
+  peekY: number;
+  peekScale: number;
+  wobbleT: number;
+  emptyChecked: boolean;
+  emptyBadgeT: number;
+  revealT: number;
 }
 
 type PendingStep = {
@@ -73,13 +93,24 @@ export class UmpetMode {
 
   private animalImgs: Partial<Record<UmpetAnimalKind, HTMLImageElement>> = {};
   private spotImgs: Partial<Record<UmpetHidingSpotKind, HTMLImageElement>> = {};
+  private roomImgs: Partial<Record<UmpetRoomSceneId, HTMLImageElement>> = {};
+
+  private playMode: UmpetPlayMode = 'ruangan';
+  private subPhase: UmpetSubPhase = 'mode_select';
 
   private roundIndex = 0;
   private currentRound: UmpetRoundConfig = getUmpetRoundConfig(0);
+  private currentRoomRound: UmpetRoomRoundConfig = getUmpetRoomRoundConfig(0);
   private spots: UmpetSpotInstance[] = [];
+  private roomSpots: UmpetRoomSpotInstance[] = [];
 
   private promptRect: Rect = { x: 0, y: 0, w: 460, h: 64 };
-  private bannerText = 'Mana kucing? Ketuk tempatnya!';
+  private modeKotakCardRect: Rect = { x: 0, y: 0, w: 280, h: 280 };
+  private modeRuanganCardRect: Rect = { x: 0, y: 0, w: 280, h: 280 };
+  private switchModeBtnRect: Rect = { x: 16, y: 650, w: 138, h: 44 };
+  private sceneDrawRect: Rect = { x: 0, y: 0, w: 1280, h: 720 };
+
+  private bannerText = 'Pilih Cara Bermain!';
   private promptPulseT = 0;
 
   private feedbackText = '';
@@ -109,9 +140,12 @@ export class UmpetMode {
   constructor(audio: GameAudio, callbacks: UmpetCallbacks) {
     this.audio = audio;
     this.callbacks = callbacks;
-    // Preload the 3 small hiding-spot props so cards render immediately on launch
+    // Preload the 3 small hiding-spot props + 2 room scenes so mode selector & rooms render immediately
     for (const spotKind of ['semak', 'kotak', 'awan'] as UmpetHidingSpotKind[]) {
       this.spotImgs[spotKind] = this.loadImage(UMPET_SPOT_DEFS[spotKind].spritePath);
+    }
+    for (const sceneId of ['ruang_tamu', 'taman'] as UmpetRoomSceneId[]) {
+      this.roomImgs[sceneId] = this.loadImage(UMPET_ROOM_SCENES[sceneId].imagePath);
     }
   }
 
@@ -126,14 +160,27 @@ export class UmpetMode {
     return img;
   }
 
+  private getActiveTargetAnimal(): UmpetAnimalKind {
+    return this.playMode === 'ruangan'
+      ? this.currentRoomRound.targetAnimal
+      : this.currentRound.targetAnimal;
+  }
+
   private ensureRoundSpritesLoaded(): void {
-    const animalKind = this.currentRound.targetAnimal;
+    const animalKind = this.getActiveTargetAnimal();
     if (!this.animalImgs[animalKind]) {
       this.animalImgs[animalKind] = this.loadImage(UMPET_ANIMAL_DEFS[animalKind].spritePath);
     }
-    for (const spotKind of this.currentRound.spots) {
-      if (!this.spotImgs[spotKind]) {
-        this.spotImgs[spotKind] = this.loadImage(UMPET_SPOT_DEFS[spotKind].spritePath);
+    if (this.playMode === 'kotak') {
+      for (const spotKind of this.currentRound.spots) {
+        if (!this.spotImgs[spotKind]) {
+          this.spotImgs[spotKind] = this.loadImage(UMPET_SPOT_DEFS[spotKind].spritePath);
+        }
+      }
+    } else {
+      const sceneId = this.currentRoomRound.sceneId;
+      if (!this.roomImgs[sceneId]) {
+        this.roomImgs[sceneId] = this.loadImage(UMPET_ROOM_SCENES[sceneId].imagePath);
       }
     }
   }
@@ -146,7 +193,48 @@ export class UmpetMode {
     this.roundIndex = Math.max(0, Math.floor(index));
   }
 
+  public getPlayMode(): UmpetPlayMode {
+    return this.playMode;
+  }
+
+  public getSubPhase(): UmpetSubPhase {
+    return this.subPhase;
+  }
+
+  public openModeSelect(speakPrompt = true): void {
+    this.subPhase = 'mode_select';
+    this.found = false;
+    this.locked = false;
+    this.hintActive = false;
+    this.idleTimer = 0;
+    this.feedbackText = '';
+    this.feedbackTimer = 0;
+    this.soundBadgeText = '';
+    this.soundBadgeT = 0;
+    this.clearPending();
+    this.bannerText = 'Pilih Cara Bermain!';
+    this.promptPulseT = 0.65;
+    this.layoutElements();
+
+    this.audio.preloadVoiceKeys(['vo_umpet_choose_mode']);
+    if (speakPrompt) {
+      this.audio.playVoice(
+        'vo_umpet_choose_mode',
+        'Pilih cara bermain! Mode Kotak, atau Mode Ruangan?'
+      );
+    }
+  }
+
+  public selectMode(mode: UmpetPlayMode, startRoundIndex = 0, speakPrompt = true): void {
+    this.playMode = mode;
+    this.subPhase = 'playing';
+    this.loadRound(startRoundIndex, speakPrompt);
+  }
+
   public getProgressInSet(): { completed: number; total: number } {
+    if (this.subPhase === 'mode_select') {
+      return { completed: 0, total: 5 };
+    }
     const bounds = getUmpetSetBounds(this.roundIndex);
     return {
       completed: bounds.posInSet + (this.found ? 1 : 0),
@@ -156,13 +244,24 @@ export class UmpetMode {
 
   public getState(): UmpetStateSnapshot {
     const bounds = getUmpetSetBounds(this.roundIndex);
+    const targetAnimal = this.getActiveTargetAnimal();
+    const targetSpotIndex =
+      this.playMode === 'ruangan'
+        ? Math.max(
+            0,
+            this.roomSpots.findIndex((s) => s.hasAnimal)
+          )
+        : this.currentRound.targetSpotIndex;
     return {
+      mode: this.playMode,
+      subPhase: this.subPhase,
+      roomSceneId: this.currentRoomRound.sceneId,
       roundIndex: this.roundIndex,
-      targetAnimal: this.currentRound.targetAnimal,
+      targetAnimal,
       spots: this.currentRound.spots.slice(),
-      targetSpotIndex: this.currentRound.targetSpotIndex,
+      targetSpotIndex,
       found: this.found,
-      completedInSet: bounds.posInSet + (this.found ? 1 : 0),
+      completedInSet: this.subPhase === 'mode_select' ? 0 : bounds.posInSet + (this.found ? 1 : 0),
       totalInSet: bounds.totalInSet,
       promptText: this.bannerText,
       hintActive: this.hintActive,
@@ -195,8 +294,10 @@ export class UmpetMode {
   }
 
   public loadRound(index: number, speakPrompt = true): void {
+    this.subPhase = 'playing';
     this.roundIndex = Math.max(0, Math.floor(index));
     this.currentRound = getUmpetRoundConfig(this.roundIndex);
+    this.currentRoomRound = getUmpetRoomRoundConfig(this.roundIndex);
     this.ensureRoundSpritesLoaded();
 
     this.found = false;
@@ -206,13 +307,13 @@ export class UmpetMode {
     this.feedbackText = '';
     this.feedbackTimer = 0;
     this.rustleTimer = 1.2;
-    this.rustleBurstT = 0.5;
+    this.rustleBurstT = 0.55;
     this.idleTimer = 0;
     this.hintActive = false;
     this.locked = false;
     this.clearPending();
 
-    const animalDef = UMPET_ANIMAL_DEFS[this.currentRound.targetAnimal];
+    const animalDef = UMPET_ANIMAL_DEFS[this.getActiveTargetAnimal()];
     this.bannerText = animalDef.askText;
     this.promptPulseT = 0.65;
 
@@ -234,6 +335,20 @@ export class UmpetMode {
       revealT: 0,
     }));
 
+    const sceneDef = UMPET_ROOM_SCENES[this.currentRoomRound.sceneId];
+    this.roomSpots = sceneDef.spots.map((spec) => ({
+      spec,
+      hasAnimal: spec.id === this.currentRoomRound.targetSpotId,
+      rect: { x: 0, y: 0, w: 120, h: 120 },
+      peekX: 0,
+      peekY: 0,
+      peekScale: spec.peekScale ?? 1,
+      wobbleT: 0,
+      emptyChecked: false,
+      emptyBadgeT: 0,
+      revealT: 0,
+    }));
+
     this.layoutElements();
 
     if (speakPrompt) {
@@ -246,8 +361,17 @@ export class UmpetMode {
   }
 
   public speakTargetPrompt(): void {
+    if (this.subPhase === 'mode_select') {
+      this.bannerText = 'Pilih Cara Bermain!';
+      this.promptPulseT = 0.65;
+      this.audio.playVoice(
+        'vo_umpet_choose_mode',
+        'Pilih cara bermain! Mode Kotak, atau Mode Ruangan?'
+      );
+      return;
+    }
     if (this.locked) return;
-    const animalDef = UMPET_ANIMAL_DEFS[this.currentRound.targetAnimal];
+    const animalDef = UMPET_ANIMAL_DEFS[this.getActiveTargetAnimal()];
     this.bannerText = animalDef.askText;
     this.promptPulseT = 0.65;
     this.idleTimer = 0;
@@ -264,9 +388,9 @@ export class UmpetMode {
     const sidePad = compact ? 14 : Math.max(24, w * 0.04);
 
     // 1. Prompt Banner
-    const promptH = compact ? 50 : 64;
-    const promptW = Math.min(w - sidePad * 2, compact ? 420 : 600);
-    const promptY = this.hudBottom + (compact ? 4 : 8);
+    const promptH = compact ? 48 : 62;
+    const promptW = Math.min(w - sidePad * 2, compact ? 420 : 580);
+    const promptY = this.hudBottom + (compact ? 2 : 6);
     this.promptRect = {
       x: (w - promptW) / 2,
       y: promptY,
@@ -274,55 +398,146 @@ export class UmpetMode {
       h: promptH,
     };
 
-    const count = this.spots.length;
-    if (count === 0) return;
+    // Compact "Ganti Mode" button tucked cleanly in bottom-left corner
+    const swW = compact ? 122 : 148;
+    const swH = 44;
+    this.switchModeBtnRect = {
+      x: compact ? 12 : 20,
+      y: h - swH - (compact ? 12 : 18),
+      w: swW,
+      h: swH,
+    };
 
-    const topArea = this.promptRect.y + this.promptRect.h + (compact ? 18 : 30);
-    const bottomPad = compact ? 18 : 32;
-    const availH = Math.max(200, h - topArea - bottomPad);
-    const availW = Math.max(280, w - sidePad * 2);
+    // 2. Mode Selector 2-card layout
+    const selTop = this.promptRect.y + this.promptRect.h + (compact ? 16 : 28);
+    const selBottomPad = compact ? 18 : 30;
+    const selAvailH = Math.max(200, h - selTop - selBottomPad);
+    const selAvailW = Math.max(280, w - sidePad * 2);
 
-    if (this.isPortrait && count === 3) {
-      // Portrait 3 spots: 2 on top row, 1 centered on bottom row for big chunky toddler tap targets
-      const gapX = 16;
-      const gapY = 20;
-      const cardW = Math.min((availW - gapX) / 2, 230);
-      const cardH = Math.min((availH - gapY) / 2, 240);
+    if (this.isPortrait) {
+      const gapY = 18;
+      const cardW = Math.min(selAvailW, 340);
+      const cardH = Math.min((selAvailH - gapY) / 2, 240);
       const totalH = cardH * 2 + gapY;
-      const startY = topArea + (availH - totalH) / 2;
-
-      const topRowW = cardW * 2 + gapX;
-      const topStartX = (w - topRowW) / 2;
-      this.spots[0].rect = { x: topStartX, y: startY, w: cardW, h: cardH };
-      this.spots[1].rect = { x: topStartX + cardW + gapX, y: startY, w: cardW, h: cardH };
-      this.spots[2].rect = {
+      const startY = selTop + (selAvailH - totalH) / 2;
+      this.modeKotakCardRect = { x: (w - cardW) / 2, y: startY, w: cardW, h: cardH };
+      this.modeRuanganCardRect = {
         x: (w - cardW) / 2,
         y: startY + cardH + gapY,
         w: cardW,
         h: cardH,
       };
     } else {
-      // Landscape (or 2 spots in portrait): single centered row of big lush hiding spots
-      const gap = compact ? 16 : 28;
-      const maxCardW = count === 2 ? 320 : 285;
-      const cardW = Math.min((availW - gap * (count - 1)) / count, maxCardW);
-      const cardH = Math.min(availH * 0.88, compact ? 230 : 330, cardW * 1.15);
-      const totalW = cardW * count + gap * (count - 1);
+      const gapX = compact ? 18 : 32;
+      const cardW = Math.min((selAvailW - gapX) / 2, 360);
+      const cardH = Math.min(selAvailH * 0.9, compact ? 235 : 340);
+      const totalW = cardW * 2 + gapX;
       const startX = (w - totalW) / 2;
-      const startY = topArea + (availH - cardH) / 2 + (compact ? 6 : 10);
+      const startY = selTop + (selAvailH - cardH) / 2;
+      this.modeKotakCardRect = { x: startX, y: startY, w: cardW, h: cardH };
+      this.modeRuanganCardRect = { x: startX + cardW + gapX, y: startY, w: cardW, h: cardH };
+    }
 
-      this.spots.forEach((spot, i) => {
-        spot.rect = {
-          x: startX + i * (cardW + gap),
-          y: startY,
+    // 3. Mode Kotak cards layout
+    const count = this.spots.length;
+    if (count > 0) {
+      const topArea = this.promptRect.y + this.promptRect.h + (compact ? 18 : 30);
+      const bottomPad = compact ? 58 : 68;
+      const availH = Math.max(190, h - topArea - bottomPad);
+      const availW = Math.max(280, w - sidePad * 2);
+
+      if (this.isPortrait && count === 3) {
+        const gapX = 16;
+        const gapY = 18;
+        const cardW = Math.min((availW - gapX) / 2, 230);
+        const cardH = Math.min((availH - gapY) / 2, 230);
+        const totalH = cardH * 2 + gapY;
+        const startY = topArea + (availH - totalH) / 2;
+
+        const topRowW = cardW * 2 + gapX;
+        const topStartX = (w - topRowW) / 2;
+        this.spots[0].rect = { x: topStartX, y: startY, w: cardW, h: cardH };
+        this.spots[1].rect = { x: topStartX + cardW + gapX, y: startY, w: cardW, h: cardH };
+        this.spots[2].rect = {
+          x: (w - cardW) / 2,
+          y: startY + cardH + gapY,
           w: cardW,
           h: cardH,
         };
-      });
+      } else {
+        const gap = compact ? 16 : 28;
+        const maxCardW = count === 2 ? 320 : 285;
+        const cardW = Math.min((availW - gap * (count - 1)) / count, maxCardW);
+        const cardH = Math.min(availH * 0.88, compact ? 220 : 320, cardW * 1.15);
+        const totalW = cardW * count + gap * (count - 1);
+        const startX = (w - totalW) / 2;
+        const startY = topArea + (availH - cardH) / 2 + (compact ? 4 : 8);
+
+        this.spots.forEach((spot, i) => {
+          spot.rect = {
+            x: startX + i * (cardW + gap),
+            y: startY,
+            w: cardW,
+            h: cardH,
+          };
+        });
+      }
+    }
+
+    // 4. Mode Ruangan full-screen environment framing & furniture hitboxes
+    const imgAspect = 16 / 9;
+    const viewAspect = w / Math.max(1, h);
+
+    if (viewAspect >= 1.15) {
+      // Landscape: full-bleed cover fit centered horizontally, slightly anchored so furniture sits nicely below HUD
+      let drawW = w;
+      let drawH = drawW / imgAspect;
+      if (drawH < h) {
+        drawH = h;
+        drawW = drawH * imgAspect;
+      }
+      this.sceneDrawRect = {
+        x: (w - drawW) / 2,
+        y: (h - drawH) / 2,
+        w: drawW,
+        h: drawH,
+      };
+    } else {
+      // Portrait phone: zoom 1.32x horizontally (all 5 spots in nx=[0.14..0.86] stay 100% visible)
+      // with a gentle 1.16x vertical lift so the room feels lush and generous for toddler fingers
+      const drawW = w * 1.32;
+      const drawH = (drawW / imgAspect) * 1.16;
+      const playTop = this.promptRect.y + this.promptRect.h + 14;
+      const playBottom = this.switchModeBtnRect.y - 14;
+      const centerY = (playTop + playBottom) / 2;
+      this.sceneDrawRect = {
+        x: (w - drawW) / 2,
+        y: centerY - drawH / 2,
+        w: drawW,
+        h: drawH,
+      };
+    }
+
+    const sr = this.sceneDrawRect;
+    const minHit = compact ? 68 : 96;
+    for (const spot of this.roomSpots) {
+      const cx = sr.x + spot.spec.nx * sr.w;
+      const cy = sr.y + spot.spec.ny * sr.h;
+      const rw = Math.max(minHit, spot.spec.nw * sr.w);
+      const rh = Math.max(minHit, spot.spec.nh * sr.h);
+      spot.rect = {
+        x: cx - rw / 2,
+        y: cy - rh / 2,
+        w: rw,
+        h: rh,
+      };
+      spot.peekX = sr.x + spot.spec.peekX * sr.w;
+      spot.peekY = sr.y + spot.spec.peekY * sr.h;
     }
   }
 
   public onPointerDown(_pointerId: number, x: number, y: number): void {
+    // Prompt banner tap replays voiceover
     if (hitRect(x, y, this.promptRect, 10)) {
       if (!this.locked) {
         this.audio.playSfx('sfx_click');
@@ -331,12 +546,49 @@ export class UmpetMode {
       return;
     }
 
+    // Mode selection screen
+    if (this.subPhase === 'mode_select') {
+      if (hitRect(x, y, this.modeKotakCardRect, 10)) {
+        this.audio.playSfx('sfx_click');
+        this.selectMode('kotak', 0, true);
+        return;
+      }
+      if (hitRect(x, y, this.modeRuanganCardRect, 10)) {
+        this.audio.playSfx('sfx_click');
+        this.selectMode('ruangan', 0, true);
+        return;
+      }
+      return;
+    }
+
+    // Switch mode button (available whenever not locked mid-celebration)
+    if (!this.locked && hitRect(x, y, this.switchModeBtnRect, 8)) {
+      this.audio.playSfx('sfx_click');
+      this.openModeSelect(true);
+      return;
+    }
+
     if (this.locked) return;
 
-    for (const spot of this.spots) {
-      if (hitRect(x, y, spot.rect, 12)) {
-        this.handleSpotTap(spot);
+    if (this.playMode === 'kotak') {
+      for (const spot of this.spots) {
+        if (hitRect(x, y, spot.rect, 12)) {
+          this.handleKotakSpotTap(spot);
+          return;
+        }
+      }
+    } else {
+      // Mode Ruangan: check target spot first if overlapping slightly for toddler forgiveness
+      const targetSpot = this.roomSpots.find((s) => s.hasAnimal);
+      if (targetSpot && hitRect(x, y, targetSpot.rect, 18)) {
+        this.handleRoomSpotTap(targetSpot);
         return;
+      }
+      for (const spot of this.roomSpots) {
+        if (hitRect(x, y, spot.rect, 14)) {
+          this.handleRoomSpotTap(spot);
+          return;
+        }
       }
     }
   }
@@ -349,44 +601,67 @@ export class UmpetMode {
     // Tap-only mini-game
   }
 
-  private handleSpotTap(spot: UmpetSpotInstance): void {
+  private triggerAnimalFound(cx: number, cy: number): void {
+    const def = UMPET_ANIMAL_DEFS[this.getActiveTargetAnimal()];
+    this.found = true;
+    this.locked = true;
+    this.revealElapsed = 0.001;
+    this.feedbackTimer = 0;
+    this.bannerText = def.winText;
+    this.promptPulseT = 0.85;
+    this.soundBadgeText = `Cilukba! ${def.onomatopoeia}`;
+    this.soundBadgeT = 2.8;
+
+    this.audio.playSfx('sfx_snap', { volume: 0.9, jitter: 0.04 });
+    this.audio.playSoundEffect(def.sfxKey, { volume: 1.0 });
+    this.callbacks.onReward(cx, cy, def.accentColor);
+
+    const useDeviceSpeech = getDeviceSpeechEnabled();
+    const childName = getChildName();
+    this.schedule(0.75, () => {
+      this.audio.playSfx('sfx_star', { volume: 0.88 });
+      this.audio.playPersonalizedVoice(
+        def.winVoiceKey,
+        `${def.winText} Pintar, ${childName}!`,
+        useDeviceSpeech
+      );
+    });
+
+    this.advanceTimer = 3.2;
+  }
+
+  private handleKotakSpotTap(spot: UmpetSpotInstance): void {
     this.idleTimer = 0;
     this.hintActive = false;
 
     if (spot.hasAnimal) {
-      const def = UMPET_ANIMAL_DEFS[this.currentRound.targetAnimal];
-      this.found = true;
-      this.locked = true;
-      this.revealElapsed = 0.001;
-      this.feedbackTimer = 0;
-      this.bannerText = def.winText;
-      this.promptPulseT = 0.85;
-      this.soundBadgeText = `Cilukba! ${def.onomatopoeia}`;
-      this.soundBadgeT = 2.8;
-
       const cx = spot.rect.x + spot.rect.w / 2;
       const cy = spot.rect.y + spot.rect.h * 0.45;
-      this.audio.playSfx('sfx_snap', { volume: 0.9, jitter: 0.04 });
-      this.audio.playSoundEffect(def.sfxKey, { volume: 1.0 });
-      this.callbacks.onReward(cx, cy, def.accentColor);
-
-      const useDeviceSpeech = getDeviceSpeechEnabled();
-      const childName = getChildName();
-      this.schedule(0.75, () => {
-        this.audio.playSfx('sfx_star', { volume: 0.88 });
-        this.audio.playPersonalizedVoice(
-          def.winVoiceKey,
-          `${def.winText} Pintar, ${childName}!`,
-          useDeviceSpeech
-        );
-      });
-
-      this.advanceTimer = 3.2;
+      this.triggerAnimalFound(cx, cy);
     } else {
-      // Non-punitive empty spot wiggle & gentle encouragement
       spot.wobbleT = 0.55;
       spot.emptyChecked = true;
       spot.emptyBadgeT = 1.6;
+      this.feedbackText = 'Kosong, coba lagi!';
+      this.feedbackColor = '#4EA8DE';
+      this.feedbackTimer = 1.8;
+      this.audio.playSfx('sfx_wobble', { volume: 0.7 });
+      this.audio.playVoice('vo_umpet_kosong', 'Kosong, coba lagi!');
+    }
+  }
+
+  private handleRoomSpotTap(spot: UmpetRoomSpotInstance): void {
+    this.idleTimer = 0;
+    this.hintActive = false;
+
+    if (spot.hasAnimal) {
+      const cx = spot.rect.x + spot.rect.w / 2;
+      const cy = spot.rect.y + spot.rect.h * 0.42;
+      this.triggerAnimalFound(cx, cy);
+    } else {
+      spot.wobbleT = 0.55;
+      spot.emptyChecked = true;
+      spot.emptyBadgeT = 1.7;
       this.feedbackText = 'Kosong, coba lagi!';
       this.feedbackColor = '#4EA8DE';
       this.feedbackTimer = 1.8;
@@ -399,6 +674,10 @@ export class UmpetMode {
     if (this.promptPulseT > 0) {
       this.promptPulseT = Math.max(0, this.promptPulseT - dt);
     }
+    if (this.subPhase === 'mode_select') {
+      return;
+    }
+
     if (this.feedbackTimer > 0) {
       this.feedbackTimer = Math.max(0, this.feedbackTimer - dt);
     }
@@ -434,6 +713,18 @@ export class UmpetMode {
       }
     }
 
+    for (const rSpot of this.roomSpots) {
+      if (rSpot.wobbleT > 0) {
+        rSpot.wobbleT = Math.max(0, rSpot.wobbleT - dt);
+      }
+      if (rSpot.emptyBadgeT > 0) {
+        rSpot.emptyBadgeT = Math.max(0, rSpot.emptyBadgeT - dt);
+      }
+      if (rSpot.hasAnimal && this.found) {
+        rSpot.revealT = Math.min(1, rSpot.revealT + dt * 3.4);
+      }
+    }
+
     // Scheduled voice/SFX steps
     if (this.pendingSteps.length > 0) {
       const remaining: PendingStep[] = [];
@@ -453,10 +744,16 @@ export class UmpetMode {
       this.advanceTimer -= dt;
       if (this.advanceTimer <= 0 && !this.audio.isSpeaking()) {
         this.advanceTimer = 0;
-        if (this.currentRound.isSetEnd) {
-          this.callbacks.onMilestoneComplete(
-            this.currentRound.offscreenPrompt || UMPET_OFFSCREEN_PROMPT
-          );
+        const isEnd =
+          this.playMode === 'ruangan'
+            ? this.currentRoomRound.isSetEnd
+            : this.currentRound.isSetEnd;
+        const offscreen =
+          this.playMode === 'ruangan'
+            ? this.currentRoomRound.offscreenPrompt
+            : this.currentRound.offscreenPrompt;
+        if (isEnd) {
+          this.callbacks.onMilestoneComplete(offscreen || UMPET_OFFSCREEN_PROMPT);
         } else {
           this.nextRound();
         }
@@ -472,27 +769,444 @@ export class UmpetMode {
       if (!this.hintActive && this.idleTimer >= 6.5) {
         this.hintActive = true;
         this.rustleBurstT = 0.7;
-        const animalDef = UMPET_ANIMAL_DEFS[this.currentRound.targetAnimal];
+        const animalDef = UMPET_ANIMAL_DEFS[this.getActiveTargetAnimal()];
         this.audio.playSoundEffect(animalDef.sfxKey, { volume: 0.3 });
       }
     }
   }
 
   public render(ctx: CanvasRenderingContext2D, time: number): void {
+    if (this.subPhase === 'mode_select') {
+      this.drawPromptBanner(ctx, time);
+      this.drawModeSelector(ctx, time);
+      return;
+    }
+
+    if (this.playMode === 'ruangan') {
+      this.drawRoomEnvironment(ctx, time);
+      this.drawPromptBanner(ctx, time);
+      this.drawSwitchModeButton(ctx);
+      return;
+    }
+
     this.drawPromptBanner(ctx, time);
     for (const spot of this.spots) {
       this.drawHidingSpotCard(ctx, spot, time);
+    }
+    this.drawSwitchModeButton(ctx);
+  }
+
+  private drawModeSelector(ctx: CanvasRenderingContext2D, time: number): void {
+    this.drawModeOptionCard(ctx, this.modeKotakCardRect, {
+      title: 'Mode Kotak',
+      subtitle: 'Ketuk kotak & semak',
+      bgTint: '#FFF9E8',
+      borderColor: '#F7C97E',
+      accentColor: '#F4A926',
+      mode: 'kotak',
+      time,
+    });
+
+    this.drawModeOptionCard(ctx, this.modeRuanganCardRect, {
+      title: 'Mode Ruangan',
+      subtitle: 'Cari di dalam ruangan!',
+      bgTint: '#EDFAF3',
+      borderColor: '#7FD4A8',
+      accentColor: '#52C488',
+      mode: 'ruangan',
+      time,
+    });
+  }
+
+  private drawModeOptionCard(
+    ctx: CanvasRenderingContext2D,
+    r: Rect,
+    opts: {
+      title: string;
+      subtitle: string;
+      bgTint: string;
+      borderColor: string;
+      accentColor: string;
+      mode: UmpetPlayMode;
+      time: number;
+    }
+  ): void {
+    const bob = Math.sin(opts.time * 2.4 + (opts.mode === 'ruangan' ? 1.4 : 0)) * 3;
+    const cx = r.x + r.w / 2;
+
+    ctx.save();
+    ctx.translate(0, bob);
+
+    // Card shadow
+    drawRoundRect(ctx, r.x, r.y + 8, r.w, r.h, 30);
+    ctx.fillStyle = 'rgba(100, 82, 60, 0.16)';
+    ctx.fill();
+
+    // Card base
+    drawRoundRect(ctx, r.x, r.y, r.w, r.h, 30);
+    ctx.fillStyle = opts.bgTint;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = opts.borderColor;
+    ctx.stroke();
+
+    // Preview window inside card
+    const pad = this.isCompactPhone ? 12 : 16;
+    const textAreaH = this.isCompactPhone ? 58 : 70;
+    const prevX = r.x + pad;
+    const prevY = r.y + pad;
+    const prevW = r.w - pad * 2;
+    const prevH = Math.max(80, r.h - pad * 2 - textAreaH);
+
+    ctx.save();
+    drawRoundRect(ctx, prevX, prevY, prevW, prevH, 20);
+    ctx.clip();
+
+    if (opts.mode === 'ruangan') {
+      const roomImg = this.roomImgs.ruang_tamu;
+      if (roomImg && roomImg.complete && roomImg.naturalWidth > 0) {
+        // Cover-draw preview of the cozy living room
+        const imgAspect = roomImg.naturalWidth / roomImg.naturalHeight;
+        const boxAspect = prevW / prevH;
+        let dw = prevW;
+        let dh = prevH;
+        let dx = prevX;
+        let dy = prevY;
+        if (boxAspect > imgAspect) {
+          dh = prevW / imgAspect;
+          dy = prevY + (prevH - dh) / 2;
+        } else {
+          dw = prevH * imgAspect;
+          dx = prevX + (prevW - dw) / 2;
+        }
+        ctx.drawImage(roomImg, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = '#E8F6EE';
+        ctx.fillRect(prevX, prevY, prevW, prevH);
+      }
+      // "BARU!" badge in corner
+      const badgeW = 68;
+      const badgeH = 26;
+      drawRoundRect(ctx, prevX + prevW - badgeW - 8, prevY + 8, badgeW, badgeH, 13);
+      ctx.fillStyle = '#FF6B8B';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+      ctx.font = '400 13px LilitaOne, sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('BARU!', prevX + prevW - badgeW / 2 - 8, prevY + 22);
+    } else {
+      // Soft pastel backdrop with kotak + semak props
+      ctx.fillStyle = '#FFF3D4';
+      ctx.fillRect(prevX, prevY, prevW, prevH);
+      const propSize = Math.min(prevW * 0.44, prevH * 0.82);
+      const kotakImg = this.spotImgs.kotak;
+      const semakImg = this.spotImgs.semak;
+      if (kotakImg && kotakImg.complete && kotakImg.naturalWidth > 0) {
+        ctx.drawImage(
+          kotakImg,
+          cx - propSize * 0.92,
+          prevY + (prevH - propSize) / 2 + 4,
+          propSize,
+          propSize
+        );
+      }
+      if (semakImg && semakImg.complete && semakImg.naturalWidth > 0) {
+        ctx.drawImage(
+          semakImg,
+          cx - propSize * 0.06,
+          prevY + (prevH - propSize) / 2 + 4,
+          propSize,
+          propSize
+        );
+      }
+    }
+    ctx.restore();
+
+    // Preview border
+    drawRoundRect(ctx, prevX, prevY, prevW, prevH, 20);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.stroke();
+
+    // Title & subtitle
+    const titleSize = this.isCompactPhone ? 21 : 26;
+    const subSize = this.isCompactPhone ? 13 : 15;
+    ctx.font = `400 ${titleSize}px LilitaOne, sans-serif`;
+    ctx.fillStyle = '#4A321F';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(opts.title, cx, prevY + prevH + (this.isCompactPhone ? 22 : 27), r.w - 20);
+
+    ctx.font = `700 ${subSize}px VarelaRound, sans-serif`;
+    ctx.fillStyle = '#7A5B3E';
+    ctx.fillText(opts.subtitle, cx, prevY + prevH + (this.isCompactPhone ? 44 : 52), r.w - 20);
+
+    ctx.restore();
+  }
+
+  private drawSwitchModeButton(ctx: CanvasRenderingContext2D): void {
+    const r = this.switchModeBtnRect;
+    ctx.save();
+    drawRoundRect(ctx, r.x, r.y + 3, r.w, r.h, r.h / 2);
+    ctx.fillStyle = 'rgba(74, 50, 31, 0.22)';
+    ctx.fill();
+
+    drawRoundRect(ctx, r.x, r.y, r.w, r.h, r.h / 2);
+    ctx.fillStyle = 'rgba(255, 253, 245, 0.94)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#F7C97E';
+    ctx.stroke();
+
+    const fontSize = this.isCompactPhone ? 13 : 15;
+    ctx.font = `400 ${fontSize}px LilitaOne, sans-serif`;
+    ctx.fillStyle = '#5C3D1E';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⇄ Ganti Mode', r.x + r.w / 2, r.y + r.h / 2 + 1, r.w - 16);
+    ctx.restore();
+  }
+
+  private drawRoomEnvironment(ctx: CanvasRenderingContext2D, time: number): void {
+    const sceneDef = UMPET_ROOM_SCENES[this.currentRoomRound.sceneId];
+    const roomImg = this.roomImgs[this.currentRoomRound.sceneId];
+    const animalDef = UMPET_ANIMAL_DEFS[this.currentRoomRound.targetAnimal];
+    const sr = this.sceneDrawRect;
+
+    // 1. Seamless vertical gradient fill (visible above/below on tall portrait screens)
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, this.viewportH);
+    bgGrad.addColorStop(0, sceneDef.topBgColor);
+    bgGrad.addColorStop(0.55, sceneDef.topBgColor);
+    bgGrad.addColorStop(0.56, sceneDef.bottomBgColor);
+    bgGrad.addColorStop(1, sceneDef.bottomBgColor);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, this.viewportW, this.viewportH);
+
+    // 2. Full-screen illustrated environment image
+    if (roomImg && roomImg.complete && roomImg.naturalWidth > 0) {
+      ctx.drawImage(roomImg, sr.x, sr.y, sr.w, sr.h);
+    }
+
+    // Soft top scrim behind HUD & prompt banner so text stays super legible
+    const topScrim = ctx.createLinearGradient(0, 0, 0, this.promptRect.y + this.promptRect.h + 24);
+    topScrim.addColorStop(0, 'rgba(255, 248, 232, 0.55)');
+    topScrim.addColorStop(1, 'rgba(255, 248, 232, 0)');
+    ctx.fillStyle = topScrim;
+    ctx.fillRect(0, 0, this.viewportW, this.promptRect.y + this.promptRect.h + 24);
+
+    // 3. Draw subtle checked markers, empty-tap feedback, peeking clue, idle hint, or joyful reveal
+    const baseClueSize = Math.max(82, Math.min(148, sr.w * 0.11));
+
+    for (const spot of this.roomSpots) {
+      const cx = spot.rect.x + spot.rect.w / 2;
+      const cy = spot.rect.y + spot.rect.h / 2;
+
+      // Subtle soft check ring on already-checked empty furniture
+      if (!spot.hasAnimal && spot.emptyChecked && !this.found) {
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.min(spot.rect.w, spot.rect.h) * 0.22, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#98CDF0';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Gentle wobble ripple when tapping an empty furniture spot
+      if (!spot.hasAnimal && spot.wobbleT > 0) {
+        const p = 1 - spot.wobbleT / 0.55;
+        ctx.save();
+        ctx.globalAlpha = (1 - p) * 0.7;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18 + p * 44, 0, Math.PI * 2);
+        ctx.strokeStyle = '#98CDF0';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Floating "Kosong!" pill on tapped empty furniture
+      if (!spot.hasAnimal && spot.emptyBadgeT > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, spot.emptyBadgeT * 1.8);
+        const fontSize = this.isCompactPhone ? 14 : 17;
+        ctx.font = `400 ${fontSize}px LilitaOne, sans-serif`;
+        const bw = 96;
+        const bh = fontSize + 12;
+        const bx = Math.max(10, Math.min(this.viewportW - bw - 10, cx - bw / 2));
+        const by = Math.max(this.promptRect.y + this.promptRect.h + 8, spot.rect.y - 6);
+        drawRoundRect(ctx, bx, by, bw, bh, bh / 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#98CDF0';
+        ctx.stroke();
+        ctx.fillStyle = '#4A321F';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Kosong', bx + bw / 2, by + bh / 2 + 1);
+        ctx.restore();
+      }
+
+      // Target furniture: peeking clue + rustle sparkles OR joyful reveal!
+      if (spot.hasAnimal) {
+        if (!this.found) {
+          // Draw peeking clue right at the furniture's edge
+          const clueSize = baseClueSize * spot.peekScale;
+          const wiggleX =
+            this.rustleBurstT > 0
+              ? Math.sin((this.rustleBurstT / 0.55) * Math.PI * 5) * 5
+              : 0;
+          this.drawPeekingClue(
+            ctx,
+            spot.peekX + wiggleX,
+            spot.peekY + clueSize * 0.22,
+            clueSize,
+            'semak',
+            animalDef.clueKind,
+            time
+          );
+
+          // Cute rustle motion lines / sparkles when rustling
+          if (this.rustleBurstT > 0) {
+            const rp = this.rustleBurstT / 0.55;
+            ctx.save();
+            ctx.globalAlpha = Math.sin(rp * Math.PI) * 0.85;
+            ctx.strokeStyle = '#FFFDF5';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            for (const dir of [-1, 1]) {
+              ctx.beginPath();
+              ctx.arc(
+                spot.peekX + dir * (clueSize * 0.32),
+                spot.peekY - clueSize * 0.1,
+                12 + (1 - rp) * 10,
+                dir < 0 ? Math.PI * 0.75 : -Math.PI * 0.25,
+                dir < 0 ? Math.PI * 1.25 : Math.PI * 0.25
+              );
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Idle hint golden pulsing halo & tap ripple after ~6.5s
+          if (this.hintActive) {
+            const glowPulse = 0.5 + 0.35 * Math.sin(time * 5.5);
+            const rippleT = (time * 1.1) % 1;
+            ctx.save();
+            ctx.globalAlpha = glowPulse;
+            ctx.beginPath();
+            ctx.ellipse(
+              cx,
+              cy,
+              spot.rect.w * 0.52,
+              spot.rect.h * 0.52,
+              0,
+              0,
+              Math.PI * 2
+            );
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#FFD166';
+            ctx.stroke();
+
+            ctx.globalAlpha = (1 - rippleT) * 0.85;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 18 + rippleT * 42, 0, Math.PI * 2);
+            ctx.strokeStyle = '#FFB703';
+            ctx.lineWidth = 4.5;
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else {
+          // Animal springs out joyfully right in front of the furniture!
+          const ease = 1 - Math.pow(1 - spot.revealT, 3);
+          const hop = Math.abs(Math.sin(this.revealElapsed * 7.5)) * 14;
+          const animalSize = Math.max(
+            135,
+            Math.min(230, Math.min(this.viewportW, this.viewportH) * 0.36)
+          ) * (0.65 + 0.38 * ease);
+
+          // Clamp reveal center comfortably inside viewport
+          const rx = Math.max(
+            animalSize * 0.55,
+            Math.min(this.viewportW - animalSize * 0.55, cx)
+          );
+          const minY = this.promptRect.y + this.promptRect.h + animalSize * 0.52;
+          const maxY = this.viewportH - animalSize * 0.52;
+          const ry = Math.max(minY, Math.min(maxY, cy - ease * 18)) - hop;
+
+          // Radiant golden sunburst glow behind revealed animal
+          const grad = ctx.createRadialGradient(rx, ry, 10, rx, ry, animalSize * 0.72);
+          grad.addColorStop(0, 'rgba(255, 224, 130, 0.92)');
+          grad.addColorStop(0.6, 'rgba(255, 224, 130, 0.42)');
+          grad.addColorStop(1, 'rgba(255, 224, 130, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(rx, ry, animalSize * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+
+          const animalImg = this.animalImgs[this.currentRoomRound.targetAnimal];
+          if (animalImg && animalImg.complete && animalImg.naturalWidth > 0) {
+            ctx.drawImage(
+              animalImg,
+              rx - animalSize / 2,
+              ry - animalSize / 2,
+              animalSize,
+              animalSize
+            );
+          }
+
+          // Cilukba sound badge floating right above the revealed animal
+          if (this.soundBadgeT > 0) {
+            const badgeAlpha = Math.min(1, this.soundBadgeT * 2);
+            ctx.save();
+            ctx.globalAlpha = badgeAlpha;
+            const fontSize = this.isCompactPhone ? 16 : 21;
+            ctx.font = `400 ${fontSize}px LilitaOne, sans-serif`;
+            const tw = ctx.measureText(this.soundBadgeText).width;
+            const bw = Math.min(this.viewportW - 32, tw + 34);
+            const bh = fontSize + 16;
+            const bx = Math.max(12, Math.min(this.viewportW - bw - 12, rx - bw / 2));
+            const by = Math.max(
+              this.promptRect.y + this.promptRect.h + 8,
+              ry - animalSize * 0.54 - bh
+            );
+
+            drawRoundRect(ctx, bx, by, bw, bh, bh / 2);
+            ctx.fillStyle = animalDef.accentColor;
+            ctx.fill();
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.stroke();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(this.soundBadgeText, bx + bw / 2, by + bh / 2 + 1, bw - 16);
+            ctx.restore();
+          }
+        }
+      }
     }
   }
 
   private drawPromptBanner(ctx: CanvasRenderingContext2D, time: number): void {
     const r = this.promptRect;
-    const animalDef = UMPET_ANIMAL_DEFS[this.currentRound.targetAnimal];
+    const animalDef = UMPET_ANIMAL_DEFS[this.getActiveTargetAnimal()];
     const pulse = this.promptPulseT > 0 ? 1 + Math.sin(this.promptPulseT * Math.PI * 3) * 0.03 : 1;
     const displayText =
       this.feedbackTimer > 0 && this.feedbackText ? this.feedbackText : this.bannerText;
     const borderColor =
-      this.feedbackTimer > 0
+      this.subPhase === 'mode_select'
+        ? '#F4A926'
+        : this.feedbackTimer > 0
         ? this.feedbackColor
         : this.found
         ? animalDef.accentColor
@@ -503,7 +1217,7 @@ export class UmpetMode {
     ctx.scale(pulse, pulse);
 
     drawRoundRect(ctx, -r.w / 2, -r.h / 2 + 4, r.w, r.h, r.h / 2);
-    ctx.fillStyle = 'rgba(82, 196, 136, 0.16)';
+    ctx.fillStyle = 'rgba(82, 196, 136, 0.18)';
     ctx.fill();
 
     drawRoundRect(ctx, -r.w / 2, -r.h / 2, r.w, r.h, r.h / 2);

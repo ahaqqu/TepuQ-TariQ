@@ -57,6 +57,11 @@ import { HIBUR_OFFSCREEN_PROMPT } from './hiburData';
 import { HiburMode } from './hiburMode';
 import { SOPAN_OFFSCREEN_PROMPT } from './sopanData';
 import { SopanMode } from './sopanMode';
+import {
+  computeRetroactiveStickers,
+  sanitizeUnlockedStickers,
+  TrophyGalleryController,
+} from './trophyGallery';
 import { WarnaMode } from './warnaMode';
 import type {
   ActiveGame,
@@ -70,6 +75,7 @@ import type {
   ShapeKind,
   TargetSlot,
   TrayPiece,
+  UmpetPlayMode,
 } from './types';
 
 interface LayoutMetrics {
@@ -162,6 +168,9 @@ export class TariqBentukGame {
   private ctx: CanvasRenderingContext2D;
   private audio: GameAudio;
   private mainMenu!: MainMenuController;
+  private trophyGallery!: TrophyGalleryController;
+  private unlockedStickers = new Set<ActiveGame>();
+  private openedStickers = new Set<ActiveGame>();
   private hasPlayedMenuWelcome = false;
   private rasaMode: RasaMode;
   private ayoMode: AyoMode;
@@ -390,6 +399,7 @@ export class TariqBentukGame {
       onTapSparkle: (x, y, color) => {
         this.score += 2;
         this.spawnSparkles(x, y, color, 14);
+        this.unlockSticker('musik');
         if (typeof navigator !== 'undefined' && navigator.vibrate) {
           try {
             navigator.vibrate(14);
@@ -737,6 +747,7 @@ export class TariqBentukGame {
       onColorSparkle: (x, y, color) => {
         this.score += 2;
         this.spawnSparkles(x, y, color, 16);
+        this.unlockSticker('warna');
         if (typeof navigator !== 'undefined' && navigator.vibrate) {
           try {
             navigator.vibrate(14);
@@ -751,6 +762,7 @@ export class TariqBentukGame {
       onDrawSparkle: (x, y, color) => {
         this.score += 2;
         this.spawnSparkles(x, y, color, 14);
+        this.unlockSticker('gambar');
       },
     });
 
@@ -783,7 +795,7 @@ export class TariqBentukGame {
       setTimeout(() => this.handleResize(), 180);
     };
     this.boundViewportScroll = () => {
-      if (this.phase === 'title' || this.settingsOpen) return;
+      if (this.phase === 'title' || this.settingsOpen || this.trophyGallery?.isOpen()) return;
       if (typeof document !== 'undefined') {
         if (document.documentElement.scrollTop !== 0) document.documentElement.scrollTop = 0;
         if (document.body.scrollTop !== 0) document.body.scrollTop = 0;
@@ -796,7 +808,7 @@ export class TariqBentukGame {
       e.preventDefault();
     };
     this.boundTouchPrevent = (e: Event) => {
-      if (this.phase === 'title' || this.settingsOpen) return;
+      if (this.phase === 'title' || this.settingsOpen || this.trophyGallery?.isOpen()) return;
       if (e.cancelable) {
         e.preventDefault();
       }
@@ -815,6 +827,7 @@ export class TariqBentukGame {
     this.mainMenu = new MainMenuController({
       onLaunchGame: (id) => this.launchGameById(id),
       onToggleFavorite: (id) => this.toggleFavorite(id),
+      onOpenTrophyGallery: () => this.openTrophyGallery(),
       onOpenSettings: () => {
         this.audio.unlockAndStart();
         this.audio.playSfx('sfx_click');
@@ -825,6 +838,16 @@ export class TariqBentukGame {
         this.onMenuLogoTap(voiceKey, voiceFallback),
       onFirstInteraction: () => this.onMenuFirstInteraction(),
       isMuted: () => this.audio.isMuted(),
+      getStars: () => this.stars,
+      getUnopenedStickerCount: () => this.getUnopenedStickers().length,
+    });
+    this.trophyGallery = new TrophyGalleryController(this.audio, {
+      getProgress: () => ({
+        stars: this.stars,
+        unlockedStickers: this.getUnlockedStickers(),
+        openedStickers: Array.from(this.openedStickers),
+      }),
+      onMarkStickerOpened: (gameId) => this.markStickerOpened(gameId),
     });
     this.mainMenu.setVisible(true);
     this.bindSettingsModal();
@@ -1229,6 +1252,71 @@ export class TariqBentukGame {
     return img;
   }
 
+  public openTrophyGallery(): void {
+    this.trophyGallery.openGallery();
+  }
+
+  public closeTrophyGallery(): void {
+    this.trophyGallery.closeGallery();
+  }
+
+  public openStickerGift(gameId?: ActiveGame): void {
+    if (gameId) {
+      this.unlockedStickers.add(gameId);
+    }
+    this.trophyGallery.openStickerGift(gameId);
+  }
+
+  private markStickerOpened(gameId: ActiveGame): void {
+    if (!this.openedStickers.has(gameId)) {
+      this.openedStickers.add(gameId);
+      this.persistSave();
+    }
+  }
+
+  private getUnopenedStickers(): ActiveGame[] {
+    const unlocked = this.getUnlockedStickers();
+    return unlocked.filter((id) => !this.openedStickers.has(id));
+  }
+
+  private unlockSticker(gameId: ActiveGame): void {
+    if (!this.unlockedStickers.has(gameId)) {
+      this.unlockedStickers.add(gameId);
+      this.persistSave();
+      this.trophyGallery?.refreshIfOpen();
+    }
+  }
+
+  private getUnlockedStickers(): ActiveGame[] {
+    const computed = computeRetroactiveStickers(Array.from(this.unlockedStickers), this.stars, {
+      bentuk: this.boardsCompleted + (this.boardIndex > 0 ? 1 : 0),
+      rasa: this.rasaSetsCompleted + (this.rasaMode.getRoundIndex() > 0 ? 1 : 0),
+      ayo: this.ayoSetsCompleted + (this.ayoMode.getRoundIndex() > 0 ? 1 : 0),
+      suara: this.suaraSetsCompleted + (this.suaraMode.getRoundIndex() > 0 ? 1 : 0),
+      musik: this.musikSetsCompleted + (this.musikMode.getTotalTaps() > 0 ? 1 : 0),
+      garis: this.garisSetsCompleted + (this.garisMode.getRoundIndex() > 0 ? 1 : 0),
+      tubuh: this.tubuhSetsCompleted + (this.tubuhMode.getTotalFound() > 0 ? 1 : 0),
+      cari: this.cariSetsCompleted + (this.cariMode.getRoundIndex() > 0 ? 1 : 0),
+      kenal_warna:
+        this.kenalWarnaSetsCompleted + (this.kenalWarnaMode.getRoundIndex() > 0 ? 1 : 0),
+      hitung: this.hitungSetsCompleted + (this.hitungMode.getRoundIndex() > 0 ? 1 : 0),
+      tulis: this.tulisSetsCompleted + (this.tulisMode.getRoundIndex() > 0 ? 1 : 0),
+      aktivitas: this.aktivitasSetsCompleted + (this.aktivitasMode.getRoundIndex() > 0 ? 1 : 0),
+      ukuran: this.ukuranSetsCompleted + (this.ukuranMode.getRoundIndex() > 0 ? 1 : 0),
+      makan: this.makanSetsCompleted + (this.makanMode.getRoundIndex() > 0 ? 1 : 0),
+      bereskan: this.bereskanSetsCompleted + (this.bereskanMode.getRoundIndex() > 0 ? 1 : 0),
+      bayangan: this.bayanganSetsCompleted + (this.bayanganMode.getRoundIndex() > 0 ? 1 : 0),
+      rutinitas: this.rutinitasSetsCompleted + (this.rutinitasMode.getRoundIndex() > 0 ? 1 : 0),
+      umpet: this.umpetSetsCompleted + (this.umpetMode.getRoundIndex() > 0 ? 1 : 0),
+      hibur: this.hiburSetsCompleted + (this.hiburMode.getRoundIndex() > 0 ? 1 : 0),
+      sopan: this.sopanSetsCompleted + (this.sopanMode.getRoundIndex() > 0 ? 1 : 0),
+    });
+    for (const id of computed) {
+      this.unlockedStickers.add(id);
+    }
+    return computed;
+  }
+
   private async hydrateSave(): Promise<void> {
     const saved = await loadState<SaveData>(SAVE_KEY, {
       stars: 0,
@@ -1278,6 +1366,8 @@ export class TariqBentukGame {
       kioskMode: getKioskMode(),
       deviceSpeechEnabled: getDeviceSpeechEnabled(),
       favoriteGames: getFavoriteGames(),
+      unlockedStickers: [],
+      openedStickers: [],
     });
     if (saved && typeof saved.stars === 'number') {
       this.stars = Math.max(0, saved.stars);
@@ -1312,13 +1402,27 @@ export class TariqBentukGame {
       this.audio.syncDeviceSpeech(getDeviceSpeechEnabled());
       this.musikMode.setTotalTaps(saved.musikTotalTaps || 0);
       this.tubuhMode.setTotalFound(saved.tubuhFoundTotal || 0);
+      for (const id of sanitizeUnlockedStickers(saved.unlockedStickers)) {
+        this.unlockedStickers.add(id);
+      }
+      for (const id of sanitizeUnlockedStickers(saved.openedStickers)) {
+        this.openedStickers.add(id);
+      }
+      // Compute retroactive stickers based on saved stars and per-game progress
+      this.getUnlockedStickers();
       this.layout = this.computeLayout(this.layout.width, this.layout.height);
       this.mainMenu.refreshHeader();
       this.mainMenu.renderShelves();
+      this.trophyGallery.refreshIfOpen();
     }
   }
 
   private persistSave(): void {
+    if (this.phase !== 'title') {
+      this.unlockedStickers.add(this.activeGame);
+    }
+    this.mainMenu?.refreshHeader();
+    this.trophyGallery?.refreshIfOpen();
     saveState<SaveData>(SAVE_KEY, {
       stars: this.stars,
       boardIndex: this.boardIndex,
@@ -1367,6 +1471,8 @@ export class TariqBentukGame {
       kioskMode: getKioskMode(),
       deviceSpeechEnabled: getDeviceSpeechEnabled(),
       favoriteGames: getFavoriteGames(),
+      unlockedStickers: Array.from(this.unlockedStickers),
+      openedStickers: Array.from(this.openedStickers),
     });
   }
 
@@ -1442,6 +1548,10 @@ export class TariqBentukGame {
       kioskMode: getKioskMode(),
       deviceSpeechEnabled: getDeviceSpeechEnabled(),
       favorites: getFavoriteGames(),
+      unlockedStickers: this.getUnlockedStickers(),
+      unopenedStickers: this.getUnopenedStickers(),
+      trophyGalleryOpen: this.trophyGallery?.isOpen() ?? false,
+      giftStageOpen: this.trophyGallery?.isGiftStageOpen() ?? false,
       boardIndex: this.boardIndex,
       boardTheme: this.currentBoard.theme || 'classic',
       placedCount,
@@ -1532,6 +1642,7 @@ export class TariqBentukGame {
   }
 
   private clearAllModePending(targetContext: 'menu' | ActiveGame): void {
+    this.trophyGallery?.closeGallery();
     this.mainMenu.setVisible(false);
     if (typeof document !== 'undefined') {
       document.documentElement.classList.add('in-game');
@@ -1765,7 +1876,17 @@ export class TariqBentukGame {
     this.phase = 'playing';
     this.particles = [];
     this.celebrationStars = [];
-    this.umpetMode.loadRound(0, true);
+    this.umpetMode.openModeSelect(true);
+  }
+
+  public setUmpetMode(mode: UmpetPlayMode): void {
+    this.audio.unlockAndStart();
+    this.clearAllModePending('umpet');
+    this.activeGame = 'umpet';
+    this.phase = 'playing';
+    this.particles = [];
+    this.celebrationStars = [];
+    this.umpetMode.selectMode(mode, 0, true);
   }
 
   public startHibur(): void {
@@ -2143,14 +2264,18 @@ export class TariqBentukGame {
     this.rutinitasMode.loadRound(safeIndex, true);
   }
 
-  public goToUmpetRound(index: number): void {
+  public goToUmpetRound(index: number, mode?: UmpetPlayMode): void {
     const safeIndex = Math.max(0, Math.floor(index));
     this.clearAllModePending('umpet');
     this.activeGame = 'umpet';
     this.phase = 'playing';
     this.particles = [];
     this.celebrationStars = [];
-    this.umpetMode.loadRound(safeIndex, true);
+    if (mode) {
+      this.umpetMode.selectMode(mode, safeIndex, true);
+    } else {
+      this.umpetMode.loadRound(safeIndex, true);
+    }
   }
 
   public goToHiburRound(index: number): void {
@@ -3439,6 +3564,16 @@ export class TariqBentukGame {
   }
 
   private onKeyDown(e: KeyboardEvent): void {
+    if (this.trophyGallery?.isOpen()) {
+      if (e.key === 'Escape') {
+        if (this.trophyGallery.isGiftStageOpen()) {
+          this.trophyGallery.closeGiftStage();
+        } else {
+          this.closeTrophyGallery();
+        }
+      }
+      return;
+    }
     if (this.settingsOpen) {
       if (e.key === 'Escape') {
         this.closeSettings();
@@ -4221,8 +4356,10 @@ export class TariqBentukGame {
           this.drawProgressHud(ctx);
           this.rutinitasMode.render(ctx, this.time);
         } else if (this.activeGame === 'umpet') {
-          this.drawProgressHud(ctx);
           this.umpetMode.render(ctx, this.time);
+          if (this.umpetMode.getSubPhase() === 'playing') {
+            this.drawProgressHud(ctx);
+          }
         } else if (this.activeGame === 'hibur') {
           this.drawProgressHud(ctx);
           this.hiburMode.render(ctx, this.time);

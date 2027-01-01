@@ -110,6 +110,49 @@ export type UmpetAnimalKind = 'kucing' | 'kelinci' | 'anjing' | 'rusa' | 'bebek'
 
 export type UmpetHidingSpotKind = 'semak' | 'kotak' | 'awan';
 
+export type UmpetPlayMode = 'kotak' | 'ruangan';
+
+export type UmpetSubPhase = 'mode_select' | 'playing';
+
+export type UmpetRoomSceneId = 'ruang_tamu' | 'taman';
+
+export interface UmpetRoomSpotSpec {
+  id: string;
+  label: string;
+  /** Normalized center X (0..1) within the 16:9 environment illustration */
+  nx: number;
+  /** Normalized center Y (0..1) within the 16:9 environment illustration */
+  ny: number;
+  /** Normalized hit box width (0..1) */
+  nw: number;
+  /** Normalized hit box height (0..1) */
+  nh: number;
+  /** Normalized peeking clue anchor X (0..1) */
+  peekX: number;
+  /** Normalized peeking clue anchor Y (0..1) */
+  peekY: number;
+  /** Relative scale multiplier for peeking clue */
+  peekScale?: number;
+}
+
+export interface UmpetRoomSceneDef {
+  id: UmpetRoomSceneId;
+  label: string;
+  imagePath: string;
+  topBgColor: string;
+  bottomBgColor: string;
+  spots: UmpetRoomSpotSpec[];
+}
+
+export interface UmpetRoomRoundConfig {
+  id: number;
+  sceneId: UmpetRoomSceneId;
+  targetAnimal: UmpetAnimalKind;
+  targetSpotId: string;
+  isSetEnd?: boolean;
+  offscreenPrompt?: string;
+}
+
 export interface UmpetSpotDefinition {
   kind: UmpetHidingSpotKind;
   label: string;
@@ -145,6 +188,9 @@ export interface UmpetRoundConfig {
 }
 
 export interface UmpetStateSnapshot {
+  mode: UmpetPlayMode;
+  subPhase: UmpetSubPhase;
+  roomSceneId: UmpetRoomSceneId;
   roundIndex: number;
   targetAnimal: UmpetAnimalKind;
   spots: UmpetHidingSpotKind[];
@@ -1145,6 +1191,8 @@ export interface SaveData {
   kioskMode?: boolean;
   deviceSpeechEnabled?: boolean;
   favoriteGames?: ActiveGame[];
+  unlockedStickers?: ActiveGame[];
+  openedStickers?: ActiveGame[];
 }
 
 export interface RasaStateSnapshot {
@@ -1173,6 +1221,10 @@ export interface GameStateSnapshot {
   kioskMode: boolean;
   deviceSpeechEnabled: boolean;
   favorites: ActiveGame[];
+  unlockedStickers: ActiveGame[];
+  unopenedStickers: ActiveGame[];
+  trophyGalleryOpen: boolean;
+  giftStageOpen: boolean;
   boardIndex: number;
   boardTheme: BoardTheme;
   placedCount: number;
@@ -1238,6 +1290,7 @@ export interface GameHandle {
   startBayangan(): void;
   startRutinitas(): void;
   startUmpet(): void;
+  setUmpetMode(mode: UmpetPlayMode): void;
   startHibur(): void;
   startSopan(): void;
   goHome(): void;
@@ -1257,7 +1310,7 @@ export interface GameHandle {
   goToBereskanRound(index: number): void;
   goToBayanganRound(index: number): void;
   goToRutinitasRound(index: number): void;
-  goToUmpetRound(index: number): void;
+  goToUmpetRound(index: number, mode?: UmpetPlayMode): void;
   goToHiburRound(index: number): void;
   goToSopanRound(index: number): void;
   setChildName(name: string): void;
@@ -1266,6 +1319,9 @@ export interface GameHandle {
   setKioskMode(enabled: boolean): void;
   setDeviceSpeechEnabled(enabled: boolean): void;
   toggleFavorite(game: ActiveGame): boolean;
+  openTrophyGallery(): void;
+  closeTrophyGallery(): void;
+  openStickerGift(gameId?: ActiveGame): void;
   openSettings(): void;
   openMiniGameSettings(): void;
   closeSettings(): void;
