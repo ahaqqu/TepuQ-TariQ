@@ -120,6 +120,9 @@ function applyIos() {
       plist = setPlistKey(plist, 'UIViewControllerBasedStatusBarAppearance', '<true/>');
     }
 
+    // Kids app: no iPad Split View / Slide Over so the game always owns the screen.
+    plist = setPlistKey(plist, 'UIRequiresFullScreen', '<true/>');
+
     const orientation = cfg.orientation ?? 'any';
     let iphoneOrientations;
     let ipadOrientations;
