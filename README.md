@@ -16,7 +16,11 @@ Reusable Capacitor 9 wrapper that turns any **Pillowfort Standard** `.zip` expor
    ```bash
    npm run preview
    ```
-4. Release in one command (never bump anything by hand):
+4. Commit the imported content (the release script refuses a dirty tree):
+   ```bash
+   git add -A && git commit -m "feat: import game content"
+   ```
+5. Release in one command (never bump anything by hand):
    ```bash
    npm run release -- 1.0.2
    ```
