@@ -16,11 +16,14 @@ Reusable Capacitor 9 wrapper that turns any **Pillowfort Standard** `.zip` expor
    ```bash
    npm run preview
    ```
-4. Commit the imported content (the release script refuses a dirty tree):
+4. Update the Play release notes (CI uploads them to the store automatically):
+   plain text, ≤ 500 chars, in `store-assets/whatsnew/whatsnew-id` (Indonesian)
+   and `store-assets/whatsnew/whatsnew-en-US` (English).
+5. Commit the imported content + release notes (the release script refuses a dirty tree):
    ```bash
    git add -A && git commit -m "feat: import game content"
    ```
-5. Release in one command (never bump anything by hand):
+6. Release in one command (never bump anything by hand):
    ```bash
    npm run release -- 1.0.2
    ```

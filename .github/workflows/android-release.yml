@@ -100,6 +100,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ steps.meta.outputs.app_id }}
           releaseFiles: android/app/build/outputs/bundle/release/*.aab
+          whatsNewDirectory: store-assets/whatsnew
           tracks: internal
           status: completed
 

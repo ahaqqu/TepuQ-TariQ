@@ -50,6 +50,11 @@ if [ "$BEHIND" -ne 0 ]; then
   exit 1
 fi
 
+# 3b. Play release notes must exist — CI uploads them automatically with the build.
+for f in store-assets/whatsnew/whatsnew-id store-assets/whatsnew/whatsnew-en-US; do
+  [ -s "$f" ] || { echo "error: $f is missing or empty — write the release notes for this version first" >&2; exit 1; }
+done
+
 echo "==> releasing v$VERSION (versionCode $CURRENT_CODE -> $NEXT_CODE)"
 
 # 4. Bump game.config.json and apply the values to the native projects.
