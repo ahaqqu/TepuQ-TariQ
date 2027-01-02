@@ -20,7 +20,147 @@ export type ActiveGame =
   | 'rutinitas'
   | 'umpet'
   | 'hibur'
-  | 'sopan';
+  | 'sopan'
+  | 'cerita'
+  | 'stempel'
+  | 'tidur';
+
+export type StempelSceneId = 'taman' | 'pantai' | 'angkasa';
+
+export type StempelStickerKind =
+  | 'tarsi'
+  | 'kelinci'
+  | 'kucing'
+  | 'kupu'
+  | 'bunga'
+  | 'pelangi'
+  | 'bintang'
+  | 'awan';
+
+export interface StempelSceneDef {
+  id: StempelSceneId;
+  label: string;
+  emoji: string;
+  bgPath: string;
+  voiceKey: string;
+  voiceFallback: string;
+  accentColor: string;
+  darkHex: string;
+}
+
+export interface StempelStickerDef {
+  kind: StempelStickerKind;
+  label: string;
+  spritePath: string;
+  sfxKey: string;
+  isAnimal: boolean;
+  sfxVolume?: number;
+  accentColor: string;
+  darkHex: string;
+  scaleFactor: number;
+}
+
+export interface StempelStateSnapshot {
+  selectedScene: StempelSceneId;
+  selectedSticker: StempelStickerKind;
+  placedCount: number;
+  promptText: string;
+  lastStampSfxKey: string | null;
+}
+
+export type TidurSoundMode = 'both' | 'lullaby' | 'rain' | 'silent';
+
+export type TidurTimerPreset = 0 | 5 | 10 | 15 | 30;
+
+export interface TidurStateSnapshot {
+  soundMode: TidurSoundMode;
+  timerMinutes: TidurTimerPreset;
+  remainingSeconds: number | null;
+  dimLevel: number;
+  timerFinished: boolean;
+  controlsOpacity: number;
+  audioGainScale: number;
+}
+
+export type CeritaStoryId =
+  | 'hutan_bersih'
+  | 'belajar_berbagi'
+  | 'sikat_gigi'
+  | 'cuci_tangan_kaki'
+  | 'terima_kasih'
+  | 'minta_maaf'
+  | 'minta_tolong';
+
+export type CeritaSubPhase = 'book_select' | 'reading' | 'story_complete';
+
+export type CeritaActionKind =
+  | 'none'
+  | 'hop_cheer'
+  | 'fly_to_target'
+  | 'bloom'
+  | 'animal_happy'
+  | 'share_to_friend'
+  | 'bounce_ball'
+  | 'poof_clean'
+  | 'brush_teeth'
+  | 'celebrate_burst';
+
+export interface CeritaSceneActor {
+  id: string;
+  spritePath: string;
+  afterSpritePath?: string;
+  nx: number;
+  ny: number;
+  scale: number;
+  interactive: boolean;
+  actionKind: CeritaActionKind;
+  targetNx?: number;
+  targetNy?: number;
+  sfxKey?: string;
+  speechBubble?: string;
+}
+
+export interface CeritaPageDef {
+  id: string;
+  bgPath: string;
+  caption: string;
+  narrationVoiceKey: string;
+  reactionVoiceKey?: string;
+  reactionText: string;
+  hintLabel?: string;
+  actors: CeritaSceneActor[];
+}
+
+export interface CeritaStoryDef {
+  id: CeritaStoryId;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  lessonBadge: string;
+  moralText: string;
+  coverBgPath: string;
+  coverHeroPath: string;
+  coverPropPath: string;
+  accentColor: string;
+  borderColor: string;
+  bgTint: string;
+  titleVoiceKey: string;
+  pages: CeritaPageDef[];
+}
+
+export interface CeritaStateSnapshot {
+  subPhase: CeritaSubPhase;
+  storyId: CeritaStoryId;
+  storyTitle: string;
+  pageIndex: number;
+  totalPages: number;
+  pageCompleted: boolean;
+  interactiveDone: number;
+  interactiveTotal: number;
+  captionText: string;
+  isNarrating: boolean;
+  currentNarrationKey: string | null;
+}
 
 export type SopanScenarioKind =
   | 'tolong'
@@ -1183,6 +1323,7 @@ export interface SaveData {
   hiburSetsCompleted?: number;
   sopanRoundIndex?: number;
   sopanSetsCompleted?: number;
+  ceritaStoriesCompleted?: number;
   tulisRoundIndex?: number;
   tulisSetsCompleted?: number;
   childName?: string;
@@ -1190,6 +1331,7 @@ export interface SaveData {
   hitungMaxCount?: number;
   kioskMode?: boolean;
   deviceSpeechEnabled?: boolean;
+  nightMode?: boolean;
   favoriteGames?: ActiveGame[];
   unlockedStickers?: ActiveGame[];
   openedStickers?: ActiveGame[];
@@ -1220,6 +1362,7 @@ export interface GameStateSnapshot {
   hitungMaxCount: number;
   kioskMode: boolean;
   deviceSpeechEnabled: boolean;
+  nightMode: boolean;
   favorites: ActiveGame[];
   unlockedStickers: ActiveGame[];
   unopenedStickers: ActiveGame[];
@@ -1253,6 +1396,9 @@ export interface GameStateSnapshot {
   umpet: UmpetStateSnapshot;
   hibur: HiburStateSnapshot;
   sopan: SopanStateSnapshot;
+  cerita: CeritaStateSnapshot;
+  stempel: StempelStateSnapshot;
+  tidur: TidurStateSnapshot;
   player: {
     x: number;
     y: number;
@@ -1279,6 +1425,7 @@ export interface GameHandle {
   toggleMusikBeat(): void;
   startGaris(): void;
   startGambar(): void;
+  startStempel(): void;
   startTubuh(): void;
   startCari(): void;
   startHitung(): void;
@@ -1293,6 +1440,12 @@ export interface GameHandle {
   setUmpetMode(mode: UmpetPlayMode): void;
   startHibur(): void;
   startSopan(): void;
+  startCerita(): void;
+  selectCeritaStory(storyId: CeritaStoryId): void;
+  goToCeritaPage(pageIndex: number): void;
+  startTidur(): void;
+  setTidurSoundMode(mode: TidurSoundMode): void;
+  setTidurTimer(minutes: TidurTimerPreset): void;
   goHome(): void;
   nextBoard(): void;
   goToBoard(index: number): void;
@@ -1318,6 +1471,8 @@ export interface GameHandle {
   setHitungMaxCount(limit: number): void;
   setKioskMode(enabled: boolean): void;
   setDeviceSpeechEnabled(enabled: boolean): void;
+  setNightMode(enabled: boolean): void;
+  toggleNightMode(): boolean;
   toggleFavorite(game: ActiveGame): boolean;
   openTrophyGallery(): void;
   closeTrophyGallery(): void;

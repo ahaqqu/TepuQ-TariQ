@@ -103,6 +103,24 @@ async function boot(): Promise<void> {
     startSopan() {
       game.startSopan();
     },
+    startCerita() {
+      game.startCerita();
+    },
+    selectCeritaStory(storyId) {
+      game.selectCeritaStory(storyId);
+    },
+    goToCeritaPage(pageIndex: number) {
+      game.goToCeritaPage(pageIndex);
+    },
+    startTidur() {
+      game.startTidur();
+    },
+    setTidurSoundMode(mode) {
+      game.setTidurSoundMode(mode);
+    },
+    setTidurTimer(minutes) {
+      game.setTidurTimer(minutes);
+    },
     startWarna() {
       game.startWarna();
     },
@@ -111,6 +129,9 @@ async function boot(): Promise<void> {
     },
     startGambar() {
       game.startGambar();
+    },
+    startStempel() {
+      game.startStempel();
     },
     startTulis() {
       game.startTulis();
@@ -189,6 +210,12 @@ async function boot(): Promise<void> {
     },
     setDeviceSpeechEnabled(enabled: boolean) {
       game.setDeviceSpeechEnabled(enabled);
+    },
+    setNightMode(enabled: boolean) {
+      game.setNightMode(enabled);
+    },
+    toggleNightMode() {
+      return game.toggleNightMode();
     },
     toggleFavorite(id) {
       return game.toggleFavorite(id);

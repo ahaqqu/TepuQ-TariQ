@@ -6,6 +6,7 @@ const HITUNG_LIMIT_STORAGE_KEY = 'tepuq_hitung_max_count';
 const KIOSK_MODE_STORAGE_KEY = 'tepuq_kiosk_mode';
 const DEVICE_SPEECH_STORAGE_KEY = 'tepuq_device_speech';
 const FAVORITE_GAMES_STORAGE_KEY = 'tepuq_favorite_games';
+const NIGHT_MODE_STORAGE_KEY = 'tepuq_night_mode';
 
 const VALID_ACTIVE_GAMES = new Set<ActiveGame>([
   'bentuk',
@@ -30,6 +31,8 @@ const VALID_ACTIVE_GAMES = new Set<ActiveGame>([
   'umpet',
   'hibur',
   'sopan',
+  'cerita',
+  'stempel',
 ]);
 
 export const DEFAULT_CHILD_NAME = 'Qila';
@@ -45,6 +48,7 @@ let cachedHitungMaxCount: number | null = null;
 let cachedKioskMode: boolean | null = null;
 let cachedDeviceSpeech: boolean | null = null;
 let cachedFavoriteGames: ActiveGame[] | null = null;
+let cachedNightMode: boolean | null = null;
 
 function sanitizeName(raw: string | null | undefined): string {
   const cleaned = (raw ?? '').trim().replace(/\s+/g, ' ').slice(0, 20);
@@ -253,13 +257,39 @@ export function toggleFavoriteGame(game: ActiveGame): { favorites: ActiveGame[];
   return { favorites, isFavorite };
 }
 
+export function getNightMode(): boolean {
+  if (cachedNightMode !== null) return cachedNightMode;
+  try {
+    const raw =
+      typeof localStorage !== 'undefined' ? localStorage.getItem(NIGHT_MODE_STORAGE_KEY) : null;
+    cachedNightMode = raw === 'true';
+  } catch {
+    cachedNightMode = false;
+  }
+  return cachedNightMode;
+}
+
+export function setNightMode(enabled: boolean): boolean {
+  const val = Boolean(enabled);
+  cachedNightMode = val;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(NIGHT_MODE_STORAGE_KEY, val ? 'true' : 'false');
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return val;
+}
+
 export function hydrateChildProfile(
   savedName?: string,
   savedTubuhLimit?: number,
   savedHitungLimit?: number,
   savedKioskMode?: boolean,
   savedDeviceSpeech?: boolean,
-  savedFavoriteGames?: ActiveGame[]
+  savedFavoriteGames?: ActiveGame[],
+  savedNightMode?: boolean
 ): void {
   // Only adopt platform save values if localStorage doesn't already have an explicit local override
   try {
@@ -295,6 +325,11 @@ export function hydrateChildProfile(
     if (localFavorites === null && Array.isArray(savedFavoriteGames)) {
       setFavoriteGames(savedFavoriteGames);
     }
+    const localNight =
+      typeof localStorage !== 'undefined' ? localStorage.getItem(NIGHT_MODE_STORAGE_KEY) : null;
+    if (localNight === null && typeof savedNightMode === 'boolean') {
+      setNightMode(savedNightMode);
+    }
   } catch {
     if (savedName) cachedChildName = sanitizeName(savedName);
     if (typeof savedTubuhLimit === 'number') cachedTubuhMaxParts = clampTubuhLimit(savedTubuhLimit);
@@ -302,5 +337,6 @@ export function hydrateChildProfile(
     if (typeof savedKioskMode === 'boolean') cachedKioskMode = savedKioskMode;
     if (typeof savedDeviceSpeech === 'boolean') cachedDeviceSpeech = savedDeviceSpeech;
     if (Array.isArray(savedFavoriteGames)) cachedFavoriteGames = sanitizeFavoriteGames(savedFavoriteGames);
+    if (typeof savedNightMode === 'boolean') cachedNightMode = savedNightMode;
   }
 }

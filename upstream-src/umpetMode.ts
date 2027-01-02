@@ -1,5 +1,5 @@
 import type { GameAudio } from './audio';
-import { getChildName, getDeviceSpeechEnabled } from './childProfile';
+import { getChildName, getDeviceSpeechEnabled, getNightMode } from './childProfile';
 import type {
   Rect,
   UmpetAnimalKind,
@@ -398,12 +398,12 @@ export class UmpetMode {
       h: promptH,
     };
 
-    // Compact "Ganti Mode" button tucked cleanly in bottom-left corner
+    // Compact "Ganti Mode" button tucked cleanly in bottom-left safe corner
     const swW = compact ? 122 : 148;
     const swH = 44;
     this.switchModeBtnRect = {
-      x: compact ? 12 : 20,
-      y: h - swH - (compact ? 12 : 18),
+      x: compact ? (this.isPortrait ? 14 : 28) : 20,
+      y: h - swH - (this.isPortrait ? 26 : compact ? 18 : 18),
       w: swW,
       h: swH,
     };
@@ -977,24 +977,37 @@ export class UmpetMode {
     const animalDef = UMPET_ANIMAL_DEFS[this.currentRoomRound.targetAnimal];
     const sr = this.sceneDrawRect;
 
-    // 1. Seamless vertical gradient fill (visible above/below on tall portrait screens)
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, this.viewportH);
-    bgGrad.addColorStop(0, sceneDef.topBgColor);
-    bgGrad.addColorStop(0.55, sceneDef.topBgColor);
-    bgGrad.addColorStop(0.56, sceneDef.bottomBgColor);
-    bgGrad.addColorStop(1, sceneDef.bottomBgColor);
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, this.viewportW, this.viewportH);
+    const night = getNightMode();
+
+    // 1. Seamless vertical gradient fill (day mode only; Night Mode shows starry night sky)
+    if (!night) {
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, this.viewportH);
+      bgGrad.addColorStop(0, sceneDef.topBgColor);
+      bgGrad.addColorStop(0.55, sceneDef.topBgColor);
+      bgGrad.addColorStop(0.56, sceneDef.bottomBgColor);
+      bgGrad.addColorStop(1, sceneDef.bottomBgColor);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, this.viewportW, this.viewportH);
+    }
 
     // 2. Full-screen illustrated environment image
     if (roomImg && roomImg.complete && roomImg.naturalWidth > 0) {
       ctx.drawImage(roomImg, sr.x, sr.y, sr.w, sr.h);
+      if (night) {
+        ctx.fillStyle = 'rgba(11, 18, 42, 0.22)';
+        ctx.fillRect(sr.x, sr.y, sr.w, sr.h);
+      }
     }
 
     // Soft top scrim behind HUD & prompt banner so text stays super legible
     const topScrim = ctx.createLinearGradient(0, 0, 0, this.promptRect.y + this.promptRect.h + 24);
-    topScrim.addColorStop(0, 'rgba(255, 248, 232, 0.55)');
-    topScrim.addColorStop(1, 'rgba(255, 248, 232, 0)');
+    if (night) {
+      topScrim.addColorStop(0, 'rgba(9, 15, 36, 0.62)');
+      topScrim.addColorStop(1, 'rgba(9, 15, 36, 0)');
+    } else {
+      topScrim.addColorStop(0, 'rgba(255, 248, 232, 0.55)');
+      topScrim.addColorStop(1, 'rgba(255, 248, 232, 0)');
+    }
     ctx.fillStyle = topScrim;
     ctx.fillRect(0, 0, this.viewportW, this.promptRect.y + this.promptRect.h + 24);
 

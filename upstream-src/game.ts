@@ -12,12 +12,14 @@ import {
   getFavoriteGames,
   getHitungMaxCount,
   getKioskMode,
+  getNightMode,
   getTubuhMaxParts,
   hydrateChildProfile,
   setChildName as saveChildName,
   setDeviceSpeechEnabled as saveDeviceSpeechEnabled,
   setHitungMaxCount as saveHitungMaxCount,
   setKioskMode as saveKioskMode,
+  setNightMode as saveNightMode,
   setTubuhMaxParts as saveTubuhMaxParts,
   toggleFavoriteGame,
 } from './childProfile';
@@ -57,6 +59,9 @@ import { HIBUR_OFFSCREEN_PROMPT } from './hiburData';
 import { HiburMode } from './hiburMode';
 import { SOPAN_OFFSCREEN_PROMPT } from './sopanData';
 import { SopanMode } from './sopanMode';
+import { CeritaMode } from './ceritaMode';
+import { StempelMode } from './stempelMode';
+import { TidurMode } from './tidurMode';
 import {
   computeRetroactiveStickers,
   sanitizeUnlockedStickers,
@@ -67,6 +72,7 @@ import type {
   ActiveGame,
   BoardConfig,
   CelebrationStar,
+  CeritaStoryId,
   GameStateSnapshot,
   MusikInstrumentKind,
   Particle,
@@ -74,6 +80,8 @@ import type {
   SaveData,
   ShapeKind,
   TargetSlot,
+  TidurSoundMode,
+  TidurTimerPreset,
   TrayPiece,
   UmpetPlayMode,
 } from './types';
@@ -83,6 +91,10 @@ interface LayoutMetrics {
   height: number;
   isPortrait: boolean;
   isCompactPhone: boolean;
+  safeTop: number;
+  safeRight: number;
+  safeBottom: number;
+  safeLeft: number;
   hudBottom: number;
   boardRect: Rect;
   trayRect: Rect;
@@ -193,6 +205,9 @@ export class TariqBentukGame {
   private umpetMode: UmpetMode;
   private hiburMode: HiburMode;
   private sopanMode: SopanMode;
+  private ceritaMode: CeritaMode;
+  private stempelMode: StempelMode;
+  private tidurMode: TidurMode;
 
   private bgImg: HTMLImageElement;
   private logoImg: HTMLImageElement;
@@ -239,12 +254,60 @@ export class TariqBentukGame {
   private umpetSetsCompleted = 0;
   private hiburSetsCompleted = 0;
   private sopanSetsCompleted = 0;
+  private ceritaStoriesCompleted = 0;
   private celebrationOffscreenPrompt = '';
   private settingsOpen = false;
   private pendingTubuhLimit = 10;
   private pendingHitungLimit = 5;
   private pendingKioskMode = false;
   private pendingDeviceSpeech = false;
+
+  // Seeded twinkling stars for the main menu Night Mode backdrop
+  private nightMenuStars: Array<{
+    nx: number;
+    ny: number;
+    r: number;
+    phase: number;
+    speed: number;
+    color: string;
+    sparkle: boolean;
+  }> = [];
+
+  // Interactive falling/shooting stars & twinkling bursts spawned by tapping the Night Mode sky
+  private nightFallingStars: Array<{
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    age: number;
+    maxAge: number;
+    size: number;
+    tailLen: number;
+    color: string;
+    rotation: number;
+    vRot: number;
+  }> = [];
+
+  private nightTapTwinkles: Array<{
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    age: number;
+    maxAge: number;
+    size: number;
+    phase: number;
+    color: string;
+  }> = [];
+
+  private nightTapRings: Array<{
+    x: number;
+    y: number;
+    age: number;
+    maxAge: number;
+    maxR: number;
+    color: string;
+  }> = [];
 
   // Title screen vertical scrolling state (for 13-card grid on smaller screens)
   private titleScrollY = 0;
@@ -743,6 +806,22 @@ export class TariqBentukGame {
       },
     });
 
+    this.ceritaMode = new CeritaMode(this.audio, {
+      onSparkle: (x, y, color, count = 20) => {
+        this.spawnSparkles(x, y, color, count);
+      },
+      onStoryComplete: () => {
+        this.score += 20;
+        this.stars += 3;
+        this.ceritaStoriesCompleted += 1;
+        this.unlockSticker('cerita');
+        this.persistSave();
+      },
+    });
+
+    this.tidurMode = new TidurMode(this.audio);
+    this.initNightMenuStars();
+
     this.warnaMode = new WarnaMode(this.audio, this.mascotIdleImg, {
       onColorSparkle: (x, y, color) => {
         this.score += 2;
@@ -763,6 +842,21 @@ export class TariqBentukGame {
         this.score += 2;
         this.spawnSparkles(x, y, color, 14);
         this.unlockSticker('gambar');
+      },
+    });
+
+    this.stempelMode = new StempelMode(this.audio, {
+      onStampSparkle: (x, y, color) => {
+        this.score += 2;
+        this.spawnSparkles(x, y, color, 16);
+        this.unlockSticker('stempel');
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          try {
+            navigator.vibrate(14);
+          } catch {
+            // ignore
+          }
+        }
       },
     });
 
@@ -826,6 +920,9 @@ export class TariqBentukGame {
     this.handleResize();
     this.mainMenu = new MainMenuController({
       onLaunchGame: (id) => this.launchGameById(id),
+      onLaunchStory: (storyId) => this.selectCeritaStory(storyId),
+      onLaunchTidur: () => this.startTidur(),
+      onToggleNightMode: () => this.toggleNightMode(),
       onToggleFavorite: (id) => this.toggleFavorite(id),
       onOpenTrophyGallery: () => this.openTrophyGallery(),
       onOpenSettings: () => {
@@ -836,7 +933,11 @@ export class TariqBentukGame {
       onToggleMute: () => this.toggleMute(),
       onLogoTap: (voiceKey?: string, voiceFallback?: string) =>
         this.onMenuLogoTap(voiceKey, voiceFallback),
+      onIdleInvite: (voiceKey: string, voiceFallback: string) =>
+        this.onMenuIdleInvite(voiceKey, voiceFallback),
       onFirstInteraction: () => this.onMenuFirstInteraction(),
+      onNightSkyTap: (clientX: number, clientY: number) =>
+        this.onMenuNightSkyTap(clientX, clientY),
       isMuted: () => this.audio.isMuted(),
       getStars: () => this.stars,
       getUnopenedStickerCount: () => this.getUnopenedStickers().length,
@@ -877,6 +978,27 @@ export class TariqBentukGame {
     window.addEventListener('pointerup', this.boundPointerUp);
     window.addEventListener('pointercancel', this.boundPointerUp);
     window.addEventListener('keydown', this.boundKeyDown);
+  }
+
+  private initNightMenuStars(): void {
+    const palette = ['#FFF4D2', '#FFE6A8', '#D7E3FF', '#FBE7C6'];
+    let seed = 8731;
+    const rand = (): number => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    this.nightMenuStars = [];
+    for (let i = 0; i < 54; i++) {
+      this.nightMenuStars.push({
+        nx: 0.02 + rand() * 0.96,
+        ny: 0.03 + rand() * 0.72,
+        r: 1.0 + rand() * 2.1,
+        phase: rand() * Math.PI * 2,
+        speed: 0.55 + rand() * 1.15,
+        color: palette[i % palette.length],
+        sparkle: i % 6 === 0,
+      });
+    }
   }
 
   private bindSettingsModal(): void {
@@ -1123,6 +1245,7 @@ export class TariqBentukGame {
       }
     }
     this.layout = this.computeLayout(this.layout.width, this.layout.height);
+    this.syncModeLayouts();
     this.mainMenu.refreshHeader();
     this.persistSave();
   }
@@ -1131,6 +1254,21 @@ export class TariqBentukGame {
     const val = saveDeviceSpeechEnabled(enabled);
     this.audio.syncDeviceSpeech(val);
     this.persistSave();
+  }
+
+  public setNightMode(enabled: boolean): void {
+    saveNightMode(enabled);
+    this.mainMenu.refreshHeader();
+    this.persistSave();
+  }
+
+  public toggleNightMode(): boolean {
+    this.audio.unlockAndStart();
+    const next = saveNightMode(!getNightMode());
+    this.audio.playSfx('sfx_click', { volume: 0.55 });
+    this.mainMenu.refreshHeader();
+    this.persistSave();
+    return next;
   }
 
   public toggleFavorite(game: ActiveGame): boolean {
@@ -1156,10 +1294,87 @@ export class TariqBentukGame {
     }
   }
 
+  private onMenuNightSkyTap(clientX: number, clientY: number): void {
+    if (this.phase !== 'title' || !getNightMode()) return;
+    if (this.settingsOpen || this.trophyGallery?.isOpen()) return;
+    this.audio.unlockAndStart();
+    const rect = this.canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    this.spawnNightFallingStar(x, y);
+  }
+
+  public spawnNightFallingStar(x: number, y: number): void {
+    const palette = ['#FFF4C2', '#FFD97D', '#FFE8A3', '#DCE8FF', '#FDE2FF'];
+    const color = palette[Math.floor(Math.random() * palette.length)];
+
+    // Spawn 1–2 graceful shooting stars streaking gently across and downward from the tap point
+    const starCount = this.nightFallingStars.length < 10 ? 2 : 1;
+    for (let i = 0; i < starCount; i++) {
+      if (this.nightFallingStars.length >= 16) {
+        this.nightFallingStars.shift();
+      }
+      const goRight = Math.random() >= 0.45;
+      const angle = goRight
+        ? 0.42 + Math.random() * 0.48 // ~24° to ~52° down-right
+        : Math.PI - (0.42 + Math.random() * 0.48); // down-left
+      const speed = (i === 0 ? 190 : 145) + Math.random() * 85;
+      this.nightFallingStars.push({
+        x: x + (i === 0 ? 0 : (Math.random() - 0.5) * 28),
+        y: y + (i === 0 ? 0 : -14 - Math.random() * 16),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        age: 0,
+        maxAge: 1.15 + Math.random() * 0.55,
+        size: i === 0 ? 13 + Math.random() * 5 : 8 + Math.random() * 4,
+        tailLen: i === 0 ? 68 + Math.random() * 34 : 44 + Math.random() * 24,
+        color: i === 0 ? color : palette[(Math.floor(Math.random() * palette.length))],
+        rotation: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 3.8,
+      });
+    }
+
+    // Spawn twinkling starlight sparkles around the tap point
+    const burstCount = 9;
+    for (let i = 0; i < burstCount; i++) {
+      if (this.nightTapTwinkles.length >= 72) {
+        this.nightTapTwinkles.shift();
+      }
+      const a = (Math.PI * 2 * i) / burstCount + (Math.random() - 0.5) * 0.45;
+      const spd = 28 + Math.random() * 68;
+      this.nightTapTwinkles.push({
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 12,
+        age: 0,
+        maxAge: 0.95 + Math.random() * 0.65,
+        size: 4.5 + Math.random() * 5.5,
+        phase: Math.random() * Math.PI * 2,
+        color: palette[i % palette.length],
+      });
+    }
+
+    // Soft starlight ripple ring at tap origin
+    if (this.nightTapRings.length >= 8) {
+      this.nightTapRings.shift();
+    }
+    this.nightTapRings.push({
+      x,
+      y,
+      age: 0,
+      maxAge: 0.85,
+      maxR: 48,
+      color,
+    });
+
+    this.audio.playNightStarChime();
+  }
+
   private onMenuLogoTap(voiceKey?: string, voiceFallback?: string): void {
     this.audio.unlockAndStart();
     this.audio.playSfx('sfx_star', { volume: 0.72, rate: 1.08 });
-    this.spawnSparkles(120, 56, '#FFD166', 16);
+    this.spawnSparkles(this.layout.width * 0.5, 62, '#FFD166', 18);
     if (!this.audio.isMuted()) {
       if (!this.hasPlayedMenuWelcome) {
         this.hasPlayedMenuWelcome = true;
@@ -1173,6 +1388,28 @@ export class TariqBentukGame {
         this.audio.playVoice(key, text);
       }
     }
+  }
+
+  private onMenuIdleInvite(voiceKey: string, voiceFallback: string): boolean {
+    if (
+      this.phase !== 'title' ||
+      this.settingsOpen ||
+      this.trophyGallery.isOpen()
+    ) {
+      return false;
+    }
+
+    // Cheer up the home screen environment with bright sparkles around the centered title
+    const cx = this.layout.width * 0.5;
+    this.spawnSparkles(cx - 80, 62, '#FFD166', 8);
+    this.spawnSparkles(cx + 80, 62, '#FF8A5B', 8);
+
+    // Play pre-recorded Indonesian voice invitation once audio is unlocked and not busy
+    if (this.audio.isUnlocked() && !this.audio.isMuted() && !this.audio.isSpeaking()) {
+      this.hasPlayedMenuWelcome = true;
+      this.audio.playVoice(voiceKey, voiceFallback);
+    }
+    return true;
   }
 
   public launchGameById(id: ActiveGame): void {
@@ -1225,11 +1462,20 @@ export class TariqBentukGame {
       case 'sopan':
         this.startSopan();
         break;
+      case 'cerita':
+        this.startCerita();
+        break;
+      case 'tidur':
+        this.startTidur();
+        break;
       case 'garis':
         this.startGaris();
         break;
       case 'gambar':
         this.startGambar();
+        break;
+      case 'stempel':
+        this.startStempel();
         break;
       case 'bentuk':
         this.startBentuk();
@@ -1310,6 +1556,7 @@ export class TariqBentukGame {
       umpet: this.umpetSetsCompleted + (this.umpetMode.getRoundIndex() > 0 ? 1 : 0),
       hibur: this.hiburSetsCompleted + (this.hiburMode.getRoundIndex() > 0 ? 1 : 0),
       sopan: this.sopanSetsCompleted + (this.sopanMode.getRoundIndex() > 0 ? 1 : 0),
+      cerita: this.ceritaStoriesCompleted,
     });
     for (const id of computed) {
       this.unlockedStickers.add(id);
@@ -1358,6 +1605,7 @@ export class TariqBentukGame {
       hiburSetsCompleted: 0,
       sopanRoundIndex: 0,
       sopanSetsCompleted: 0,
+      ceritaStoriesCompleted: 0,
       tulisRoundIndex: 0,
       tulisSetsCompleted: 0,
       childName: getChildName(),
@@ -1365,6 +1613,7 @@ export class TariqBentukGame {
       hitungMaxCount: getHitungMaxCount(),
       kioskMode: getKioskMode(),
       deviceSpeechEnabled: getDeviceSpeechEnabled(),
+      nightMode: getNightMode(),
       favoriteGames: getFavoriteGames(),
       unlockedStickers: [],
       openedStickers: [],
@@ -1391,13 +1640,15 @@ export class TariqBentukGame {
       this.umpetSetsCompleted = Math.max(0, saved.umpetSetsCompleted || 0);
       this.hiburSetsCompleted = Math.max(0, saved.hiburSetsCompleted || 0);
       this.sopanSetsCompleted = Math.max(0, saved.sopanSetsCompleted || 0);
+      this.ceritaStoriesCompleted = Math.max(0, saved.ceritaStoriesCompleted || 0);
       hydrateChildProfile(
         saved.childName,
         saved.tubuhMaxParts,
         saved.hitungMaxCount,
         saved.kioskMode,
         saved.deviceSpeechEnabled,
-        saved.favoriteGames
+        saved.favoriteGames,
+        saved.nightMode
       );
       this.audio.syncDeviceSpeech(getDeviceSpeechEnabled());
       this.musikMode.setTotalTaps(saved.musikTotalTaps || 0);
@@ -1411,14 +1662,14 @@ export class TariqBentukGame {
       // Compute retroactive stickers based on saved stars and per-game progress
       this.getUnlockedStickers();
       this.layout = this.computeLayout(this.layout.width, this.layout.height);
-      this.mainMenu.refreshHeader();
-      this.mainMenu.renderShelves();
+      this.syncModeLayouts();
+      this.mainMenu.onProfileHydrated();
       this.trophyGallery.refreshIfOpen();
     }
   }
 
   private persistSave(): void {
-    if (this.phase !== 'title') {
+    if (this.phase !== 'title' && this.activeGame !== 'tidur') {
       this.unlockedStickers.add(this.activeGame);
     }
     this.mainMenu?.refreshHeader();
@@ -1465,11 +1716,13 @@ export class TariqBentukGame {
       hiburSetsCompleted: this.hiburSetsCompleted,
       sopanRoundIndex: this.sopanMode.getRoundIndex(),
       sopanSetsCompleted: this.sopanSetsCompleted,
+      ceritaStoriesCompleted: this.ceritaStoriesCompleted,
       childName: getChildName(),
       tubuhMaxParts: getTubuhMaxParts(),
       hitungMaxCount: getHitungMaxCount(),
       kioskMode: getKioskMode(),
       deviceSpeechEnabled: getDeviceSpeechEnabled(),
+      nightMode: getNightMode(),
       favoriteGames: getFavoriteGames(),
       unlockedStickers: Array.from(this.unlockedStickers),
       openedStickers: Array.from(this.openedStickers),
@@ -1535,6 +1788,9 @@ export class TariqBentukGame {
     const umpetState = this.umpetMode.getState();
     const hiburState = this.hiburMode.getState();
     const sopanState = this.sopanMode.getState();
+    const ceritaState = this.ceritaMode.getState();
+    const stempelState = this.stempelMode.getState();
+    const tidurState = this.tidurMode.getState();
     return {
       screen: this.phase === 'title' ? 'title' : 'playing',
       activeGame: this.activeGame,
@@ -1547,6 +1803,7 @@ export class TariqBentukGame {
       hitungMaxCount: getHitungMaxCount(),
       kioskMode: getKioskMode(),
       deviceSpeechEnabled: getDeviceSpeechEnabled(),
+      nightMode: getNightMode(),
       favorites: getFavoriteGames(),
       unlockedStickers: this.getUnlockedStickers(),
       unopenedStickers: this.getUnopenedStickers(),
@@ -1564,7 +1821,10 @@ export class TariqBentukGame {
             this.activeGame === 'musik' ||
             this.activeGame === 'warna' ||
             this.activeGame === 'gambar' ||
-            this.activeGame === 'tulis'
+            this.activeGame === 'stempel' ||
+            this.activeGame === 'tulis' ||
+            this.activeGame === 'cerita' ||
+            this.activeGame === 'tidur'
           ? false
           : this.activeGame === 'suara'
           ? suaraState.hintActive
@@ -1618,6 +1878,9 @@ export class TariqBentukGame {
       umpet: umpetState,
       hibur: hiburState,
       sopan: sopanState,
+      cerita: ceritaState,
+      stempel: stempelState,
+      tidur: tidurState,
       player: {
         x: Math.round(this.pointerX),
         y: Math.round(this.pointerY),
@@ -1668,6 +1931,7 @@ export class TariqBentukGame {
     this.kenalWarnaMode.clearPending();
     this.garisMode.clearPending();
     this.gambarMode.clearPending();
+    this.stempelMode.clearPending();
     this.tubuhMode.clearPending();
     this.cariMode.clearPending();
     this.hitungMode.clearPending();
@@ -1681,6 +1945,8 @@ export class TariqBentukGame {
     this.umpetMode.clearPending();
     this.hiburMode.clearPending();
     this.sopanMode.clearPending();
+    this.ceritaMode.clearPending();
+    this.tidurMode.clearPending();
     this.audio.setBgmForContext(targetContext);
     this.resetCelebrationTimers();
   }
@@ -1911,6 +2177,56 @@ export class TariqBentukGame {
     this.sopanMode.loadRound(0, true);
   }
 
+  public startCerita(speakPrompt = true): void {
+    this.audio.unlockAndStart();
+    this.audio.playSfx('sfx_click');
+    this.clearAllModePending('cerita');
+    this.activeGame = 'cerita';
+    this.phase = 'playing';
+    this.particles = [];
+    this.celebrationStars = [];
+    this.ceritaMode.startSession(speakPrompt);
+  }
+
+  public selectCeritaStory(storyId: CeritaStoryId): void {
+    if (this.phase !== 'playing' || this.activeGame !== 'cerita') {
+      this.startCerita(false);
+    }
+    this.ceritaMode.selectStory(storyId, true);
+  }
+
+  public goToCeritaPage(pageIndex: number): void {
+    if (this.phase !== 'playing' || this.activeGame !== 'cerita') {
+      this.startCerita();
+    }
+    this.ceritaMode.loadPage(pageIndex, true);
+  }
+
+  public startTidur(): void {
+    this.audio.unlockAndStart();
+    this.audio.stopVoice();
+    this.clearAllModePending('tidur');
+    this.activeGame = 'tidur';
+    this.phase = 'playing';
+    this.particles = [];
+    this.celebrationStars = [];
+    this.tidurMode.startSession();
+  }
+
+  public setTidurSoundMode(mode: TidurSoundMode): void {
+    if (this.phase !== 'playing' || this.activeGame !== 'tidur') {
+      this.startTidur();
+    }
+    this.tidurMode.setSoundMode(mode);
+  }
+
+  public setTidurTimer(minutes: TidurTimerPreset): void {
+    if (this.phase !== 'playing' || this.activeGame !== 'tidur') {
+      this.startTidur();
+    }
+    this.tidurMode.setTimerMinutes(minutes);
+  }
+
   public startWarna(): void {
     this.audio.unlockAndStart();
     this.audio.playSfx('sfx_click');
@@ -1942,6 +2258,17 @@ export class TariqBentukGame {
     this.particles = [];
     this.celebrationStars = [];
     this.gambarMode.startSession(true);
+  }
+
+  public startStempel(): void {
+    this.audio.unlockAndStart();
+    this.audio.playSfx('sfx_click');
+    this.clearAllModePending('stempel');
+    this.activeGame = 'stempel';
+    this.phase = 'playing';
+    this.particles = [];
+    this.celebrationStars = [];
+    this.stempelMode.startSession(true);
   }
 
   public startTulis(): void {
@@ -2007,7 +2334,11 @@ export class TariqBentukGame {
       this.audio.setBgmDucking(true);
       return;
     }
-    if (this.activeGame === 'warna' || this.activeGame === 'gambar') {
+    if (
+      this.activeGame === 'warna' ||
+      this.activeGame === 'gambar' ||
+      this.activeGame === 'stempel'
+    ) {
       this.phase = 'playing';
       this.particles = [];
       this.celebrationStars = [];
@@ -2311,9 +2642,12 @@ export class TariqBentukGame {
   public toggleMute(): void {
     this.audio.unlockAndStart();
     const muted = this.audio.toggleMute();
+    this.tidurMode.syncMuteState();
     this.mainMenu.refreshHeader();
     if (!muted) {
-      this.audio.playSfx('sfx_click');
+      if (this.activeGame !== 'tidur') {
+        this.audio.playSfx('sfx_click');
+      }
       if (this.phase === 'title' && !this.hasPlayedMenuWelcome) {
         this.hasPlayedMenuWelcome = true;
         this.audio.playVoice(
@@ -2352,11 +2686,16 @@ export class TariqBentukGame {
     const pixelW = Math.round(w * dpr);
     const pixelH = Math.round(h * dpr);
 
+    const insets = this.getSafeAreaInsets();
     if (
       !force &&
       this.layout &&
       this.layout.width === w &&
       this.layout.height === h &&
+      this.layout.safeTop === (h < 450 || w < 520 ? 12 : 18) + insets.top &&
+      this.layout.safeRight === (h < 450 || w < 520 ? 14 : 24) + insets.right &&
+      this.layout.safeBottom === insets.bottom &&
+      this.layout.safeLeft === insets.left &&
       this.dpr === dpr &&
       this.canvas.width === pixelW &&
       this.canvas.height === pixelH
@@ -2381,162 +2720,49 @@ export class TariqBentukGame {
     if (this.slots.length > 0) {
       this.repositionBoardEntities();
     }
-    this.rasaMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.ayoMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.suaraMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.musikMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.warnaMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.kenalWarnaMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.garisMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.gambarMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.tubuhMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.cariMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.hitungMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.tulisMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.aktivitasMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.ukuranMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.makanMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.bereskanMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.bayanganMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.rutinitasMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.umpetMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.hiburMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
-    this.sopanMode.resize(
-      w,
-      h,
-      this.layout.isPortrait,
-      this.layout.isCompactPhone,
-      this.layout.hudBottom
-    );
+    this.syncModeLayouts();
 
     if (didResizeBuffer && this.rafId !== null && !this.isRendering) {
       this.render();
     }
   }
 
-  private getSafeAreaInsets(): { top: number; right: number } {
+  private syncModeLayouts(): void {
+    const w = this.layout.width;
+    const h = this.layout.height;
+    const isPortrait = this.layout.isPortrait;
+    const isCompactPhone = this.layout.isCompactPhone;
+    const hudBottom = this.layout.hudBottom;
+
+    this.rasaMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.ayoMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.suaraMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.musikMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.warnaMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.kenalWarnaMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.garisMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.gambarMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.stempelMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.tubuhMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.cariMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.hitungMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.tulisMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.aktivitasMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.ukuranMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.makanMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.bereskanMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.bayanganMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.rutinitasMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.umpetMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.hiburMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.sopanMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.ceritaMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+    this.tidurMode.resize(w, h, isPortrait, isCompactPhone, hudBottom);
+  }
+
+  private getSafeAreaInsets(): { top: number; right: number; bottom: number; left: number } {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
-      return { top: 0, right: 0 };
+      return { top: 0, right: 0, bottom: 0, left: 0 };
     }
     try {
       const style = window.getComputedStyle(document.documentElement);
@@ -2547,9 +2773,11 @@ export class TariqBentukGame {
       return {
         top: parsePx(style.getPropertyValue('--sat')),
         right: parsePx(style.getPropertyValue('--sar')),
+        bottom: parsePx(style.getPropertyValue('--sab')),
+        left: parsePx(style.getPropertyValue('--sal')),
       };
     } catch {
-      return { top: 0, right: 0 };
+      return { top: 0, right: 0, bottom: 0, left: 0 };
     }
   }
 
@@ -2558,18 +2786,21 @@ export class TariqBentukGame {
     const isCompactPhone = h < 450 || w < 520;
     const insets = this.getSafeAreaInsets();
     const safeTop = (isCompactPhone ? 12 : 18) + insets.top;
-    const safeSide = (isCompactPhone ? 14 : 24) + insets.right;
+    const safeRight = (isCompactPhone ? 14 : 24) + insets.right;
+    const safeLeft = insets.left;
+    const safeBottom = insets.bottom;
+    const safeSide = Math.max(safeRight, (isCompactPhone ? 14 : 24) + safeLeft);
     const btnSize = isCompactPhone ? 46 : 54;
 
     const kiosk = getKioskMode();
     const muteBtn: Rect = {
-      x: w - safeSide - btnSize,
+      x: w - safeRight - btnSize,
       y: safeTop,
       w: btnSize,
       h: btnSize,
     };
     const homeBtn: Rect = {
-      x: kiosk ? w - safeSide - btnSize : muteBtn.x - btnSize - 10,
+      x: kiosk ? w - safeRight - btnSize : muteBtn.x - btnSize - 10,
       y: safeTop,
       w: btnSize,
       h: btnSize,
@@ -2603,33 +2834,38 @@ export class TariqBentukGame {
     let mascotSize: number;
 
     if (isPortrait) {
-      const availH = h - hudBottom - 18;
-      const trayH = Math.min(185, Math.max(126, availH * 0.30));
-      const boardH = Math.max(210, availH - trayH - 18);
+      // Reserve a dedicated companion row between HUD and board so Tarsi & speech bubble never overlap HUD or board
+      const mascotRowH = Math.min(76, Math.max(60, Math.round(h * 0.085)));
+      const boardTop = hudBottom + mascotRowH + 6;
+      const bottomMargin = Math.max(18, safeBottom + 12);
+      const availH = Math.max(260, h - boardTop - bottomMargin);
+      const trayH = Math.min(180, Math.max(118, availH * 0.30));
+      const boardH = Math.max(190, availH - trayH - 14);
       const boardW = Math.min(w - safeSide * 2, 540);
       const bx = (w - boardW) / 2;
 
-      boardRect = { x: bx, y: hudBottom + 8, w: boardW, h: boardH };
+      boardRect = { x: bx, y: boardTop, w: boardW, h: boardH };
       trayRect = {
         x: bx,
         y: boardRect.y + boardRect.h + 14,
         w: boardW,
         h: trayH,
       };
-      mascotSize = Math.min(130, w * 0.28);
-      mascotX = w - safeSide - mascotSize * 0.45;
-      mascotY = boardRect.y + mascotSize * 0.1;
+      mascotSize = Math.min(74, mascotRowH * 0.96);
+      mascotX = bx + boardW - mascotSize * 0.52;
+      mascotY = hudBottom + mascotRowH * 0.52;
     } else {
       // Landscape (desktop, editor pane, landscape phone)
       const mascotColW = Math.min(240, Math.max(130, w * 0.21));
-      const contentW = Math.min(860, w - mascotColW - safeSide * 2.5);
+      const contentW = Math.min(860, w - mascotColW - safeSide * 2.2);
       const totalGroupW = contentW + mascotColW;
       const startX = Math.max(safeSide, (w - totalGroupW) / 2);
 
-      const availH = h - hudBottom - (isCompactPhone ? 12 : 22);
+      const bottomMargin = Math.max(isCompactPhone ? 12 : 22, safeBottom + 8);
+      const availH = h - hudBottom - bottomMargin;
       const gap = isCompactPhone ? 10 : 18;
-      const trayH = Math.min(168, Math.max(96, availH * 0.33));
-      const boardH = Math.max(150, availH - trayH - gap);
+      const trayH = Math.min(168, Math.max(92, availH * 0.33));
+      const boardH = Math.max(144, availH - trayH - gap);
 
       boardRect = {
         x: startX,
@@ -2644,7 +2880,7 @@ export class TariqBentukGame {
         h: trayH,
       };
 
-      mascotSize = Math.min(270, Math.max(130, Math.min(mascotColW * 1.05, availH * 0.62)));
+      mascotSize = Math.min(270, Math.max(124, Math.min(mascotColW * 0.98, availH * 0.58)));
       mascotX = boardRect.x + boardRect.w + mascotColW * 0.54;
       mascotY = trayRect.y + trayRect.h - mascotSize * 0.42;
     }
@@ -2769,7 +3005,7 @@ export class TariqBentukGame {
     const nextH = isCompactPhone ? 58 : 72;
     const nextBtn: Rect = {
       x: (w - nextW) / 2,
-      y: h - nextH - (isCompactPhone ? 16 : 28),
+      y: h - nextH - Math.max(isCompactPhone ? 16 : 28, safeBottom + 12),
       w: nextW,
       h: nextH,
     };
@@ -2779,6 +3015,10 @@ export class TariqBentukGame {
       height: h,
       isPortrait,
       isCompactPhone,
+      safeTop,
+      safeRight,
+      safeBottom,
+      safeLeft,
       hudBottom,
       boardRect,
       trayRect,
@@ -3103,6 +3343,10 @@ export class TariqBentukGame {
     }
 
     if (this.phase === 'title') {
+      if (getNightMode()) {
+        this.spawnNightFallingStar(pt.x, pt.y);
+        return;
+      }
       if (!getKioskMode() && hitRect(pt.x, pt.y, this.layout.settingsBtn, 6)) {
         this.audio.playSfx('sfx_click');
         this.openSettings();
@@ -3163,6 +3407,11 @@ export class TariqBentukGame {
 
     if (this.activeGame === 'gambar') {
       this.gambarMode.onPointerDown(e.pointerId, pt.x, pt.y);
+      return;
+    }
+
+    if (this.activeGame === 'stempel') {
+      this.stempelMode.onPointerDown(e.pointerId, pt.x, pt.y);
       return;
     }
 
@@ -3228,6 +3477,16 @@ export class TariqBentukGame {
 
     if (this.activeGame === 'sopan') {
       this.sopanMode.onPointerDown(e.pointerId, pt.x, pt.y);
+      return;
+    }
+
+    if (this.activeGame === 'cerita') {
+      this.ceritaMode.onPointerDown(pt.x, pt.y);
+      return;
+    }
+
+    if (this.activeGame === 'tidur') {
+      this.tidurMode.onPointerDown(pt.x, pt.y);
       return;
     }
 
@@ -3317,6 +3576,11 @@ export class TariqBentukGame {
 
     if (this.phase === 'playing' && this.activeGame === 'gambar') {
       this.gambarMode.onPointerMove(e.pointerId, pt.x, pt.y);
+      return;
+    }
+
+    if (this.phase === 'playing' && this.activeGame === 'stempel') {
+      this.stempelMode.onPointerMove(e.pointerId, pt.x, pt.y);
       return;
     }
 
@@ -3462,6 +3726,11 @@ export class TariqBentukGame {
 
     if (this.phase === 'playing' && this.activeGame === 'gambar') {
       this.gambarMode.onPointerUp(e.pointerId, pt.x, pt.y);
+      return;
+    }
+
+    if (this.phase === 'playing' && this.activeGame === 'stempel') {
+      this.stempelMode.onPointerUp(e.pointerId, pt.x, pt.y);
       return;
     }
 
@@ -3747,6 +4016,15 @@ export class TariqBentukGame {
     ) {
       e.preventDefault();
       this.sopanMode.speakTargetPrompt();
+      return;
+    }
+    if (
+      this.phase === 'playing' &&
+      this.activeGame === 'cerita' &&
+      (e.key === 'r' || e.key === 'R' || e.key === ' ')
+    ) {
+      e.preventDefault();
+      this.ceritaMode.speakCurrentPrompt();
       return;
     }
     if (
@@ -4099,6 +4377,39 @@ export class TariqBentukGame {
       p.rotation += p.vRot * dt;
     }
 
+    // Update interactive Night Mode falling stars, twinkling sparkles, and soft tap rings
+    for (let i = this.nightFallingStars.length - 1; i >= 0; i--) {
+      const fs = this.nightFallingStars[i];
+      fs.age += dt;
+      if (fs.age >= fs.maxAge) {
+        this.nightFallingStars.splice(i, 1);
+        continue;
+      }
+      fs.x += fs.vx * dt;
+      fs.y += fs.vy * dt;
+      fs.vy += 88 * dt; // gentle gravity arc
+      fs.rotation += fs.vRot * dt;
+    }
+    for (let i = this.nightTapTwinkles.length - 1; i >= 0; i--) {
+      const tw = this.nightTapTwinkles[i];
+      tw.age += dt;
+      if (tw.age >= tw.maxAge) {
+        this.nightTapTwinkles.splice(i, 1);
+        continue;
+      }
+      tw.x += tw.vx * dt;
+      tw.y += tw.vy * dt;
+      tw.vx *= Math.pow(0.28, dt);
+      tw.vy += 42 * dt;
+    }
+    for (let i = this.nightTapRings.length - 1; i >= 0; i--) {
+      const rg = this.nightTapRings[i];
+      rg.age += dt;
+      if (rg.age >= rg.maxAge) {
+        this.nightTapRings.splice(i, 1);
+      }
+    }
+
     if (this.phase === 'playing') {
       if (this.activeGame === 'rasa') {
         this.rasaMode.update(dt);
@@ -4130,6 +4441,10 @@ export class TariqBentukGame {
       }
       if (this.activeGame === 'gambar') {
         this.gambarMode.update(dt);
+        return;
+      }
+      if (this.activeGame === 'stempel') {
+        this.stempelMode.update(dt);
         return;
       }
       if (this.activeGame === 'tubuh') {
@@ -4182,6 +4497,14 @@ export class TariqBentukGame {
       }
       if (this.activeGame === 'sopan') {
         this.sopanMode.update(dt);
+        return;
+      }
+      if (this.activeGame === 'cerita') {
+        this.ceritaMode.update(dt);
+        return;
+      }
+      if (this.activeGame === 'tidur') {
+        this.tidurMode.update(dt);
         return;
       }
 
@@ -4325,6 +4648,8 @@ export class TariqBentukGame {
           this.garisMode.render(ctx, this.time);
         } else if (this.activeGame === 'gambar') {
           this.gambarMode.render(ctx, this.time);
+        } else if (this.activeGame === 'stempel') {
+          this.stempelMode.render(ctx, this.time);
         } else if (this.activeGame === 'tubuh') {
           this.drawProgressHud(ctx);
           this.tubuhMode.render(ctx, this.time);
@@ -4366,6 +4691,11 @@ export class TariqBentukGame {
         } else if (this.activeGame === 'sopan') {
           this.drawProgressHud(ctx);
           this.sopanMode.render(ctx, this.time);
+        } else if (this.activeGame === 'cerita') {
+          this.ceritaMode.render(ctx, this.time);
+          this.drawProgressHud(ctx);
+        } else if (this.activeGame === 'tidur') {
+          this.tidurMode.render(ctx);
         } else {
           this.drawGameplayScene(ctx);
         }
@@ -4387,6 +4717,15 @@ export class TariqBentukGame {
   }
 
   private drawBackground(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    if (this.phase !== 'title' && this.activeGame === 'tidur') {
+      // TidurMode draws its own full-screen starry bedtime sky
+      return;
+    }
+    if (getNightMode()) {
+      this.drawNightMenuBackground(ctx, w, h);
+      return;
+    }
+
     ctx.fillStyle = '#FFF6DC';
     ctx.fillRect(0, 0, w, h);
 
@@ -4402,7 +4741,181 @@ export class TariqBentukGame {
     }
   }
 
+  private drawNightMenuBackground(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const compact = this.layout.isCompactPhone;
+
+    // 1. Deep, low-glare calming indigo night sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#090F24');
+    sky.addColorStop(0.55, '#131D40');
+    sky.addColorStop(1, '#1E2A54');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Soft glowing crescent moon in the open night sky
+    const moonX = compact ? w * 0.86 : w * 0.91;
+    const moonY = compact ? h * 0.82 : h * 0.76;
+    const moonR = compact ? 22 : 30;
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, moonR * 0.2, moonX, moonY, moonR * 4.4);
+    moonGlow.addColorStop(0, 'rgba(255, 224, 142, 0.24)');
+    moonGlow.addColorStop(0.45, 'rgba(186, 174, 134, 0.07)');
+    moonGlow.addColorStop(1, 'rgba(19, 29, 64, 0)');
+    ctx.fillStyle = moonGlow;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR * 4.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // True vector crescent path (no opaque dark cutout circle over the glow)
+    ctx.save();
+    ctx.translate(moonX, moonY);
+    ctx.rotate(-0.28);
+    ctx.fillStyle = '#FCE6A6';
+    ctx.beginPath();
+    ctx.arc(0, 0, moonR, 0.45 * Math.PI, 1.55 * Math.PI, false);
+    ctx.quadraticCurveTo(-moonR * 0.36, 0, Math.cos(0.45 * Math.PI) * moonR, Math.sin(0.45 * Math.PI) * moonR);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 3. Gently twinkling stars across the night sky
+    for (const s of this.nightMenuStars) {
+      const sx = s.nx * w;
+      const sy = s.ny * h;
+      const twinkle = 0.28 + 0.62 * (0.5 + 0.5 * Math.sin(this.time * s.speed + s.phase));
+      ctx.save();
+      ctx.globalAlpha = twinkle;
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (s.sparkle && twinkle > 0.62) {
+        const arm = s.r * 2.7;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(sx - arm, sy);
+        ctx.lineTo(sx + arm, sy);
+        ctx.moveTo(sx, sy - arm);
+        ctx.lineTo(sx, sy + arm);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 4. Soft cozy bedtime hills & warm distant bedside-lamp glow along bottom edge
+    ctx.save();
+    const horizonGlow = ctx.createRadialGradient(w * 0.5, h * 0.96, 10, w * 0.5, h * 0.96, w * 0.65);
+    horizonGlow.addColorStop(0, 'rgba(244, 185, 92, 0.12)');
+    horizonGlow.addColorStop(1, 'rgba(19, 29, 64, 0)');
+    ctx.fillStyle = horizonGlow;
+    ctx.fillRect(0, h * 0.55, w, h * 0.45);
+
+    ctx.fillStyle = 'rgba(12, 18, 40, 0.72)';
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(0, h * 0.85);
+    ctx.quadraticCurveTo(w * 0.28, h * 0.78, w * 0.58, h * 0.86);
+    ctx.quadraticCurveTo(w * 0.82, h * 0.92, w, h * 0.83);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 5. Interactive falling/shooting stars & twinkling bursts (main menu Night Mode)
+    if (this.phase === 'title') {
+      this.drawNightInteractiveStars(ctx);
+    }
+  }
+
+  private drawNightInteractiveStars(ctx: CanvasRenderingContext2D): void {
+    // Expanding soft starlight rings
+    for (const rg of this.nightTapRings) {
+      const t = rg.age / rg.maxAge;
+      const r = 6 + rg.maxR * (1 - Math.pow(1 - t, 2.2));
+      const alpha = (1 - t) * 0.42;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Twinkling mini-star burst around tap point
+    for (const tw of this.nightTapTwinkles) {
+      const t = tw.age / tw.maxAge;
+      const fade = t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85;
+      const pulse = 0.55 + 0.45 * Math.sin(this.time * 14 + tw.phase);
+      const alpha = Math.max(0, fade * pulse * 0.95);
+      const r = tw.size * (0.7 + 0.35 * pulse);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(tw.x, tw.y);
+      ctx.fillStyle = tw.color;
+      drawStar(ctx, 0, 0, r, r * 0.42, tw.phase);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Luminous falling / shooting stars with tapered comet tails
+    for (const fs of this.nightFallingStars) {
+      const t = fs.age / fs.maxAge;
+      const alpha = t < 0.12 ? t / 0.12 : 1 - (t - 0.12) / 0.88;
+      const speed = Math.hypot(fs.vx, fs.vy) || 1;
+      const ux = fs.vx / speed;
+      const uy = fs.vy / speed;
+      const tailX = fs.x - ux * fs.tailLen * (0.65 + 0.35 * (1 - t));
+      const tailY = fs.y - uy * fs.tailLen * (0.65 + 0.35 * (1 - t));
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+
+      // Glowing comet tail gradient
+      const tailGrad = ctx.createLinearGradient(fs.x, fs.y, tailX, tailY);
+      tailGrad.addColorStop(0, fs.color);
+      tailGrad.addColorStop(0.35, 'rgba(255, 232, 163, 0.55)');
+      tailGrad.addColorStop(1, 'rgba(255, 232, 163, 0)');
+      ctx.strokeStyle = tailGrad;
+      ctx.lineWidth = Math.max(2.5, fs.size * 0.36 * (1 - t * 0.45));
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(fs.x, fs.y);
+      ctx.lineTo(tailX, tailY);
+      ctx.stroke();
+
+      // Soft starlight halo around head
+      const haloR = fs.size * 2.1;
+      const halo = ctx.createRadialGradient(fs.x, fs.y, 1, fs.x, fs.y, haloR);
+      halo.addColorStop(0, 'rgba(255, 244, 194, 0.72)');
+      halo.addColorStop(0.5, 'rgba(255, 217, 125, 0.22)');
+      halo.addColorStop(1, 'rgba(255, 217, 125, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(fs.x, fs.y, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating 5-point star head
+      const headR = fs.size * (0.85 + 0.2 * Math.sin(this.time * 16 + fs.rotation));
+      ctx.fillStyle = '#FFFDF5';
+      drawStar(ctx, fs.x, fs.y, headR, headR * 0.45, fs.rotation);
+      ctx.fill();
+      ctx.strokeStyle = fs.color;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+
   private drawTitleScreen(ctx: CanvasRenderingContext2D): void {
+    if (getNightMode()) {
+      // Keep Night Mode calm and uncluttered — no bright daytime floating shapes
+      return;
+    }
+
     const { width, height, isCompactPhone } = this.layout;
 
     // Soft floating chunky shapes in the background corners behind the HTML horizontal shelves menu
@@ -5035,20 +5548,40 @@ export class TariqBentukGame {
     ctx.translate(mascotX, mascotY + bounce);
     ctx.drawImage(img, -mascotSize / 2, -mascotSize / 2, mascotSize, mascotSize);
 
-    // Friendly speech bubble above Tarsi when speaking
+    // Friendly speech bubble beside/above Tarsi when speaking
     if (this.bubbleTimer > 0 && this.bubbleText) {
       const alpha = Math.min(1, this.bubbleTimer * 2);
       ctx.globalAlpha = alpha;
-      const fontSize = Math.min(18, Math.max(14, mascotSize * 0.095));
+      const { isPortrait, boardRect, safeRight, safeLeft, hudBottom } = this.layout;
+      const fontSize = isPortrait
+        ? 14
+        : Math.min(17, Math.max(13, mascotSize * 0.095));
       ctx.font = `400 ${fontSize}px 'VarelaRound', sans-serif`;
       const textW = ctx.measureText(this.bubbleText).width;
-      const bw = Math.min(this.layout.width * 0.42, textW + 28);
-      const bh = fontSize + 18;
-      // Keep bubble inside right viewport margin
-      let bx = -bw / 2;
-      const maxRight = this.layout.width - 12 - mascotX;
-      if (bx + bw > maxRight) bx = maxRight - bw;
-      const by = -mascotSize * 0.52 - bh - 4;
+      const bh = fontSize + 16;
+
+      let bw: number;
+      let bx: number;
+      let by: number;
+
+      if (isPortrait) {
+        // Sit to the left of Tarsi inside the dedicated companion row
+        const leftBound = Math.max(12 + safeLeft, boardRect.x) - mascotX;
+        const rightBound = -mascotSize * 0.56 - 6;
+        const maxW = Math.max(110, rightBound - leftBound);
+        bw = Math.min(maxW, textW + 24);
+        bx = rightBound - bw;
+        by = -bh / 2;
+      } else {
+        // Landscape: sit above Tarsi, strictly clamped to right mascot column and below HUD
+        const colLeft = boardRect.x + boardRect.w + 8 - mascotX;
+        const colRight = this.layout.width - Math.max(10, safeRight - 4) - mascotX;
+        const maxW = Math.max(110, colRight - colLeft);
+        bw = Math.min(maxW, textW + 24);
+        bx = Math.max(colLeft, Math.min(colRight - bw, -bw / 2));
+        const minY = hudBottom + 4 - (mascotY + bounce);
+        by = Math.max(minY, -mascotSize * 0.52 - bh - 4);
+      }
 
       drawRoundRect(ctx, bx, by, bw, bh, bh / 2);
       ctx.fillStyle = '#FFFFFF';
@@ -5060,7 +5593,7 @@ export class TariqBentukGame {
       ctx.fillStyle = '#4A321F';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(this.bubbleText, bx + bw / 2, by + bh / 2 + 1, bw - 20);
+      ctx.fillText(this.bubbleText, bx + bw / 2, by + bh / 2 + 1, bw - 18);
     }
 
     ctx.restore();
@@ -5068,10 +5601,11 @@ export class TariqBentukGame {
 
   private drawCelebrationOverlay(ctx: CanvasRenderingContext2D): void {
     const { width, height, nextBtn, isCompactPhone } = this.layout;
+    const night = getNightMode();
 
-    // Warm sunlit celebration wash
+    // Warm sunlit celebration wash (or calm starry midnight veil in Night Mode)
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 248, 224, 0.78)';
+    ctx.fillStyle = night ? 'rgba(11, 18, 40, 0.82)' : 'rgba(255, 248, 224, 0.78)';
     ctx.fillRect(0, 0, width, height);
 
     // Popping golden stars
@@ -5131,9 +5665,9 @@ export class TariqBentukGame {
     const headlineY = height * 0.11;
     ctx.lineJoin = 'round';
     ctx.lineWidth = 7;
-    ctx.strokeStyle = '#FFFFFF';
+    ctx.strokeStyle = night ? '#111936' : '#FFFFFF';
     ctx.strokeText(headlineText, width / 2, headlineY, width - 160);
-    ctx.fillStyle = '#E85D4A';
+    ctx.fillStyle = night ? '#FF9478' : '#E85D4A';
     ctx.fillText(headlineText, width / 2, headlineY, width - 160);
 
     // Parent & child off-screen prompt pill
@@ -5147,12 +5681,12 @@ export class TariqBentukGame {
       const ph = isCompactPhone ? 28 : 34;
       const py = nextBtn.y - ph - (isCompactPhone ? 8 : 12);
       drawRoundRect(ctx, width / 2 - pw / 2, py, pw, ph, ph / 2);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.fillStyle = night ? 'rgba(22, 33, 64, 0.94)' : 'rgba(255, 255, 255, 0.94)';
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#F7C97E';
+      ctx.strokeStyle = night ? '#C7A054' : '#F7C97E';
       ctx.stroke();
-      ctx.fillStyle = '#6B4E31';
+      ctx.fillStyle = night ? '#F7EAD0' : '#6B4E31';
       ctx.fillText(offscreenText, width / 2, py + ph / 2 + 1, pw - 22);
     }
 
@@ -5218,10 +5752,11 @@ export class TariqBentukGame {
   }
 
   private drawProgressHud(ctx: CanvasRenderingContext2D): void {
-    const { isCompactPhone } = this.layout;
-    // Leave top-left breathing room on compact phone for host Play menu
-    const startX = isCompactPhone ? 68 : 22;
-    const startY = isCompactPhone ? 12 : 18;
+    const { isCompactPhone, safeTop, safeLeft } = this.layout;
+    const night = getNightMode();
+    // Leave top-left breathing room on compact phone for host Play menu + left safe area
+    const startX = Math.max(isCompactPhone ? 68 : 22, safeLeft + (isCompactPhone ? 14 : 22));
+    const startY = safeTop;
     const pillH = isCompactPhone ? 44 : 50;
 
     // Star counter pill
@@ -5231,10 +5766,10 @@ export class TariqBentukGame {
     const starPillW = Math.max(82, ctx.measureText(starLabel).width + 58);
 
     drawRoundRect(ctx, startX, startY, starPillW, pillH, pillH / 2);
-    ctx.fillStyle = 'rgba(255, 253, 245, 0.94)';
+    ctx.fillStyle = night ? 'rgba(22, 33, 64, 0.90)' : 'rgba(255, 253, 245, 0.94)';
     ctx.fill();
     ctx.lineWidth = 3.5;
-    ctx.strokeStyle = '#F7C97E';
+    ctx.strokeStyle = night ? '#B9934E' : '#F7C97E';
     ctx.stroke();
 
     drawStar(ctx, startX + 26, startY + pillH / 2, 14, 6.5, 0);
@@ -5244,7 +5779,7 @@ export class TariqBentukGame {
     ctx.strokeStyle = '#D99216';
     ctx.stroke();
 
-    ctx.fillStyle = '#5C3D1E';
+    ctx.fillStyle = night ? '#F7EAD0' : '#5C3D1E';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(starLabel, startX + 46, startY + pillH / 2 + 1);
@@ -5289,6 +5824,8 @@ export class TariqBentukGame {
         ? this.hiburMode.getProgressInSet().total
         : this.activeGame === 'sopan'
         ? this.sopanMode.getProgressInSet().total
+        : this.activeGame === 'cerita'
+        ? this.ceritaMode.getProgressInSet().total
         : this.slots.length;
     const filledDots =
       this.activeGame === 'rasa'
@@ -5327,6 +5864,8 @@ export class TariqBentukGame {
         ? this.hiburMode.getProgressInSet().completed
         : this.activeGame === 'sopan'
         ? this.sopanMode.getProgressInSet().completed
+        : this.activeGame === 'cerita'
+        ? this.ceritaMode.getProgressInSet().completed
         : this.slots.filter((s) => s.filled).length;
 
     const dotsPillW = totalDots * dotStep + 24;
@@ -5335,10 +5874,10 @@ export class TariqBentukGame {
       : this.layout.homeBtn.x;
     if (totalDots > 0 && dotAreaX + dotsPillW < rightControlsLeft - 10) {
       drawRoundRect(ctx, dotAreaX, startY, dotsPillW, pillH, pillH / 2);
-      ctx.fillStyle = 'rgba(255, 253, 245, 0.90)';
+      ctx.fillStyle = night ? 'rgba(22, 33, 64, 0.86)' : 'rgba(255, 253, 245, 0.90)';
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = '#E8D5B7';
+      ctx.strokeStyle = night ? 'rgba(185, 147, 78, 0.72)' : '#E8D5B7';
       ctx.stroke();
 
       for (let i = 0; i < totalDots; i++) {
@@ -5362,7 +5901,8 @@ export class TariqBentukGame {
           this.activeGame === 'rutinitas' ||
           this.activeGame === 'umpet' ||
           this.activeGame === 'hibur' ||
-          this.activeGame === 'sopan'
+          this.activeGame === 'sopan' ||
+          this.activeGame === 'cerita'
             ? i < filledDots
             : this.slots[i]?.filled;
         drawStar(ctx, sx, sy, isCompactPhone ? 10 : 12, isCompactPhone ? 4.8 : 5.6, 0);
@@ -5373,7 +5913,7 @@ export class TariqBentukGame {
           ctx.strokeStyle = '#D99216';
           ctx.stroke();
         } else {
-          ctx.fillStyle = '#E6D8BC';
+          ctx.fillStyle = night ? 'rgba(146, 162, 214, 0.34)' : '#E6D8BC';
           ctx.fill();
         }
       }
@@ -5386,14 +5926,25 @@ export class TariqBentukGame {
     if (this.phase === 'title') return;
     const { muteBtn, homeBtn, miniSettingsBtn, isCompactPhone } = this.layout;
     const kiosk = getKioskMode();
+    const isSleep = this.activeGame === 'tidur';
+    const darkHud = isSleep || getNightMode();
+    const iconColor = darkHud ? '#E8D8B5' : '#5C3D1E';
+    const btnStroke = darkHud ? 'rgba(185, 147, 78, 0.72)' : '#F7C97E';
 
     // Mute button (hidden in Kiosk Mode)
     if (!kiosk) {
-      this.drawCircleIconBtn(ctx, muteBtn, this.audio.isMuted() ? '#FF8B8B' : '#FFFDF5', () => {
+      const muteBg = darkHud
+        ? this.audio.isMuted()
+          ? 'rgba(148, 66, 74, 0.78)'
+          : 'rgba(22, 33, 64, 0.86)'
+        : this.audio.isMuted()
+        ? '#FF8B8B'
+        : '#FFFDF5';
+      this.drawCircleIconBtn(ctx, muteBtn, muteBg, () => {
         const cx = muteBtn.x + muteBtn.w / 2;
         const cy = muteBtn.y + muteBtn.h / 2;
         const s = muteBtn.w * 0.22;
-        ctx.fillStyle = '#5C3D1E';
+        ctx.fillStyle = iconColor;
         // Speaker body
         ctx.beginPath();
         ctx.moveTo(cx - s, cy - s * 0.45);
@@ -5405,7 +5956,7 @@ export class TariqBentukGame {
         ctx.closePath();
         ctx.fill();
 
-        ctx.strokeStyle = '#5C3D1E';
+        ctx.strokeStyle = iconColor;
         ctx.lineWidth = 3;
         ctx.lineCap = 'round';
         if (this.audio.isMuted()) {
@@ -5423,12 +5974,13 @@ export class TariqBentukGame {
           ctx.arc(cx + s * 0.35, cy, s * 0.95, -0.7, 0.7);
           ctx.stroke();
         }
-      });
+      }, btnStroke);
     }
 
     // Mini-game-specific settings gear button (TepuQ Tubuh & TepuQ Hitung, hidden in Kiosk Mode)
     if (this.hasMiniGameSettings()) {
-      this.drawCircleIconBtn(ctx, miniSettingsBtn, '#FFFDF5', () => {
+      const miniBg = darkHud ? 'rgba(22, 33, 64, 0.86)' : '#FFFDF5';
+      this.drawCircleIconBtn(ctx, miniSettingsBtn, miniBg, () => {
         const cx = miniSettingsBtn.x + miniSettingsBtn.w / 2;
         const cy = miniSettingsBtn.y + miniSettingsBtn.h / 2;
         const rOuter = miniSettingsBtn.w * 0.21;
@@ -5449,10 +6001,10 @@ export class TariqBentukGame {
         ctx.fill();
         ctx.beginPath();
         ctx.arc(0, 0, rOuter * 0.46, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFDF5';
+        ctx.fillStyle = darkHud ? '#162140' : '#FFFDF5';
         ctx.fill();
         ctx.restore();
-      });
+      }, btnStroke);
     }
 
     // Home button (during gameplay / celebration)
@@ -5465,7 +6017,15 @@ export class TariqBentukGame {
       const cy = homeBtn.y + homeBtn.h / 2;
       const r = homeBtn.w / 2;
 
-      this.drawCircleIconBtn(ctx, homeBtn, holdProgress > 0 ? '#FFF2D6' : '#FFFDF5', () => {
+      const homeBg = darkHud
+        ? holdProgress > 0
+          ? 'rgba(38, 56, 98, 0.90)'
+          : 'rgba(22, 33, 64, 0.86)'
+        : holdProgress > 0
+        ? '#FFF2D6'
+        : '#FFFDF5';
+
+      this.drawCircleIconBtn(ctx, homeBtn, homeBg, () => {
         // Soft radial fill inside button as parent holds
         if (holdProgress > 0) {
           ctx.save();
@@ -5479,7 +6039,7 @@ export class TariqBentukGame {
         }
 
         const s = homeBtn.w * 0.22;
-        ctx.fillStyle = '#5C3D1E';
+        ctx.fillStyle = iconColor;
         // Roof
         ctx.beginPath();
         ctx.moveTo(cx, cy - s * 0.95);
@@ -5490,9 +6050,9 @@ export class TariqBentukGame {
         // House base
         ctx.fillRect(cx - s * 0.72, cy - s * 0.1, s * 1.44, s * 1.0);
         // Cute door
-        ctx.fillStyle = '#FFFDF5';
+        ctx.fillStyle = darkHud ? '#162140' : '#FFFDF5';
         ctx.fillRect(cx - s * 0.22, cy + s * 0.25, s * 0.44, s * 0.65);
-      });
+      }, btnStroke);
 
       if (kiosk) {
         ctx.save();
@@ -5524,10 +6084,10 @@ export class TariqBentukGame {
         const br = isCompactPhone ? 8.5 : 10;
         ctx.beginPath();
         ctx.arc(bx, by, br, 0, Math.PI * 2);
-        ctx.fillStyle = '#E85D4A';
+        ctx.fillStyle = isSleep ? '#9E584A' : '#E85D4A';
         ctx.fill();
         ctx.lineWidth = 2;
-        ctx.strokeStyle = '#FFFFFF';
+        ctx.strokeStyle = isSleep ? '#1B2748' : '#FFFFFF';
         ctx.stroke();
 
         // Tiny padlock icon inside badge
@@ -5557,10 +6117,10 @@ export class TariqBentukGame {
           const py = homeBtn.y + homeBtn.h + 10;
 
           drawRoundRect(ctx, px, py, pw, ph, ph / 2);
-          ctx.fillStyle = 'rgba(74, 50, 31, 0.90)';
+          ctx.fillStyle = isSleep ? 'rgba(13, 21, 44, 0.92)' : 'rgba(74, 50, 31, 0.90)';
           ctx.fill();
           ctx.lineWidth = 2;
-          ctx.strokeStyle = '#F7C97E';
+          ctx.strokeStyle = isSleep ? 'rgba(210, 178, 114, 0.7)' : '#F7C97E';
           ctx.stroke();
 
           ctx.fillStyle = '#FFFDF5';
@@ -5577,7 +6137,8 @@ export class TariqBentukGame {
     ctx: CanvasRenderingContext2D,
     rect: Rect,
     bg: string,
-    drawIcon: () => void
+    drawIcon: () => void,
+    strokeColor = '#F7C97E'
   ): void {
     const cx = rect.x + rect.w / 2;
     const cy = rect.y + rect.h / 2;
@@ -5593,7 +6154,7 @@ export class TariqBentukGame {
     ctx.fillStyle = bg;
     ctx.fill();
     ctx.lineWidth = 3.5;
-    ctx.strokeStyle = '#F7C97E';
+    ctx.strokeStyle = strokeColor;
     ctx.stroke();
 
     drawIcon();
@@ -5652,6 +6213,7 @@ export class TariqBentukGame {
     window.removeEventListener('pointerup', this.boundPointerUp);
     window.removeEventListener('pointercancel', this.boundPointerUp);
     window.removeEventListener('keydown', this.boundKeyDown);
+    this.tidurMode.clearPending();
     this.mainMenu.dispose();
     this.audio.dispose();
   }

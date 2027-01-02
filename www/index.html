@@ -98,7 +98,11 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding:
+        max(14px, var(--sat))
+        max(16px, var(--sar))
+        max(14px, var(--sab))
+        max(16px, var(--sal));
       z-index: 30;
     }
     #parent-settings-backdrop.open,
@@ -248,9 +252,9 @@
       display: flex;
       flex-direction: column;
       padding:
-        max(12px, env(safe-area-inset-top))
+        max(12px, var(--sat))
         0
-        max(10px, env(safe-area-inset-bottom))
+        max(10px, var(--sab))
         0;
       pointer-events: none;
       overflow: hidden;
@@ -261,29 +265,46 @@
 
     .menu-header {
       flex: 0 0 auto;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
-      padding: 2px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+      padding: 2px max(16px, var(--sar)) 8px max(16px, var(--sal));
       pointer-events: auto;
       position: relative;
       z-index: 20;
     }
 
-    .menu-brand-wrap {
+    .menu-header-left {
+      justify-self: start;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .menu-header-center {
+      justify-self: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       min-width: 0;
       position: relative;
+    }
+
+    .menu-header-right {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     /* Integrated, polished Logo + Title + Tagline lockup */
     #menu-logo-btn {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       background: linear-gradient(180deg, #FFFDF7 0%, #FFF3D4 100%);
       border: 3.5px solid #F7C97E;
       box-shadow: 0 5px 0 rgba(209, 146, 46, 0.34), 0 8px 18px rgba(74, 50, 31, 0.12);
@@ -295,6 +316,7 @@
       position: relative;
       text-align: left;
       min-width: 0;
+      max-width: 100%;
     }
     #menu-logo-btn:active {
       transform: translateY(2px) scale(0.97);
@@ -311,8 +333,8 @@
 
     .menu-logo-img-wrap {
       position: relative;
-      width: 74px;
-      height: 74px;
+      width: 66px;
+      height: 66px;
       flex-shrink: 0;
       margin: -4px 0 -4px -2px;
     }
@@ -339,7 +361,7 @@
 
     .menu-title-text {
       font-family: 'LilitaOne', sans-serif;
-      font-size: clamp(26px, 3.4vw, 38px);
+      font-size: clamp(24px, 3.2vw, 36px);
       line-height: 1.02;
       color: #E85D4A;
       -webkit-text-stroke: 5px #FFFFFF;
@@ -359,7 +381,7 @@
     .menu-tagline {
       display: block;
       font-family: 'VarelaRound', sans-serif;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #7A542E;
       line-height: 1.15;
@@ -367,127 +389,29 @@
       white-space: nowrap;
     }
 
-    /* Lively interactive Tarsi mascot buddy right beside the brand lockup */
-    #menu-tarsi-buddy {
-      position: relative;
-      width: 78px;
-      height: 78px;
-      flex-shrink: 0;
-      background: radial-gradient(circle at 50% 62%, rgba(255, 224, 130, 0.55) 0%, rgba(255, 224, 130, 0) 70%);
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      touch-action: manipulation;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    #menu-tarsi-buddy-img {
-      width: 74px;
-      height: 74px;
-      object-fit: contain;
-      transform-origin: 50% 88%;
-      filter: drop-shadow(0 4px 5px rgba(74, 50, 31, 0.18));
-      animation: tarsiIdleFloat 2.8s ease-in-out infinite;
-      pointer-events: none;
-    }
-    @keyframes tarsiIdleFloat {
-      0%, 100% { transform: translateY(0) rotate(-2deg) scale(1); }
-      50% { transform: translateY(-4px) rotate(2deg) scale(1.03); }
-    }
-
-    /* 4 varied playful dance animations for main menu Tarsi */
-    #menu-tarsi-buddy.dance-wave #menu-tarsi-buddy-img {
-      animation: tarsiDanceWave 1.45s ease-in-out;
-    }
-    @keyframes tarsiDanceWave {
-      0% { transform: translateY(0) rotate(0deg) scale(1); }
-      18% { transform: translateY(-7px) rotate(-14deg) scale(1.08); }
-      38% { transform: translateY(-3px) rotate(13deg) scale(1.06); }
-      58% { transform: translateY(-7px) rotate(-11deg) scale(1.08); }
-      78% { transform: translateY(-2px) rotate(9deg) scale(1.04); }
-      100% { transform: translateY(0) rotate(0deg) scale(1); }
-    }
-
-    #menu-tarsi-buddy.dance-shimmy #menu-tarsi-buddy-img {
-      animation: tarsiDanceShimmy 1.45s ease-in-out;
-    }
-    @keyframes tarsiDanceShimmy {
-      0% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
-      15% { transform: translate(-5px, -3px) scale(1.08, 0.94) rotate(-8deg); }
-      32% { transform: translate(5px, -5px) scale(0.95, 1.08) rotate(8deg); }
-      50% { transform: translate(-5px, -3px) scale(1.08, 0.94) rotate(-8deg); }
-      68% { transform: translate(5px, -6px) scale(0.96, 1.07) rotate(8deg); }
-      85% { transform: translate(-2px, -2px) scale(1.04, 0.97) rotate(-4deg); }
-      100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
-    }
-
-    #menu-tarsi-buddy.dance-peekaboo #menu-tarsi-buddy-img {
-      animation: tarsiDancePeekaboo 1.45s cubic-bezier(0.22, 1.28, 0.36, 1);
-    }
-    @keyframes tarsiDancePeekaboo {
-      0% { transform: translateY(0) scale(1) rotate(0deg); }
-      22% { transform: translateY(10px) scale(0.82, 0.72) rotate(-12deg); }
-      48% { transform: translateY(-10px) scale(1.12, 1.12) rotate(360deg); }
-      72% { transform: translateY(-2px) scale(1.05, 0.95) rotate(352deg); }
-      100% { transform: translateY(0) scale(1) rotate(360deg); }
-    }
-
-    #menu-tarsi-buddy.dance-jumpclap #menu-tarsi-buddy-img {
-      animation: tarsiDanceJumpClap 1.45s cubic-bezier(0.28, 1.35, 0.4, 1);
-    }
-    @keyframes tarsiDanceJumpClap {
-      0% { transform: translateY(0) scale(1, 1); }
-      14% { transform: translateY(4px) scale(1.12, 0.86); }
-      34% { transform: translateY(-14px) scale(0.94, 1.12) rotate(-6deg); }
-      52% { transform: translateY(3px) scale(1.1, 0.88) rotate(0deg); }
-      72% { transform: translateY(-12px) scale(0.95, 1.1) rotate(6deg); }
-      88% { transform: translateY(2px) scale(1.05, 0.95); }
-      100% { transform: translateY(0) scale(1, 1); }
-    }
-
-    .menu-tarsi-sparkle {
+    /* Subtle floating speech pill that appears briefly when Tarsi cheers on idle */
+    #menu-idle-cheer-pill {
       position: absolute;
-      font-size: 14px;
-      line-height: 1;
+      top: calc(100% + 5px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px) scale(0.92);
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: #FFFDF5;
+      border: 2.5px solid #F4A926;
+      box-shadow: 0 4px 12px rgba(74, 50, 31, 0.16);
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 13.5px;
+      color: #B85D0E;
+      white-space: nowrap;
+      pointer-events: none;
       opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+      z-index: 30;
     }
-    .menu-tarsi-sparkle-1 { top: -2px; right: -2px; }
-    .menu-tarsi-sparkle-2 { bottom: 4px; left: -4px; font-size: 12px; }
-    #menu-tarsi-buddy.is-dancing .menu-tarsi-sparkle {
+    #menu-idle-cheer-pill.visible {
       opacity: 1;
-      animation: sparklePop 0.9s ease-in-out infinite;
-    }
-    @keyframes sparklePop {
-      0%, 100% { transform: scale(0.85) rotate(-10deg); }
-      50% { transform: scale(1.25) rotate(12deg); }
-    }
-
-    .menu-logo-sound-dot {
-      position: absolute;
-      right: 2px;
-      bottom: 2px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #FFD166;
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 2px 0 rgba(180, 120, 20, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      line-height: 1;
-      pointer-events: none;
-    }
-
-    .menu-top-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
+      transform: translateX(-50%) translateY(0) scale(1);
     }
 
     #menu-trophy-btn {
@@ -536,7 +460,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      padding: max(12px, var(--sat)) 14px max(12px, var(--sab));
       z-index: 35;
     }
     #trophy-gallery-backdrop.open {
@@ -878,7 +802,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+      padding: max(12px, var(--sat)) 16px max(12px, var(--sab));
       background: rgba(66, 40, 20, 0.62);
       backdrop-filter: blur(3px);
     }
@@ -1258,8 +1182,42 @@
       color: #9A7348;
       font-size: 14px;
     }
+    #menu-child-name {
+      max-width: 108px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     #menu-mute-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #FFFDF5;
+      border: 3.5px solid #F7C97E;
+      box-shadow: 0 3px 0 rgba(120, 84, 46, 0.18);
+      color: #5C3D1E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    #menu-mute-btn:active {
+      transform: translateY(2px);
+    }
+    #menu-mute-btn.is-muted {
+      background: #FF9C9C;
+      border-color: #E56B6B;
+    }
+    #menu-mute-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    #menu-theme-btn {
       width: 48px;
       height: 48px;
       border-radius: 50%;
@@ -1272,18 +1230,41 @@
       cursor: pointer;
       touch-action: manipulation;
       flex-shrink: 0;
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
     }
-    #menu-mute-btn:active {
+    #menu-theme-btn:active {
       transform: translateY(2px);
     }
-    #menu-mute-btn.is-muted {
-      background: #FF9C9C;
-      border-color: #E56B6B;
-    }
-    #menu-mute-btn svg {
+    #menu-theme-btn svg {
       width: 24px;
       height: 24px;
+    }
+
+    #menu-sleep-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 48px;
+      padding: 0 14px 0 11px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #E8EEFF 0%, #D2DCFF 100%);
+      border: 3.5px solid #7C8EE0;
+      box-shadow: 0 4px 0 rgba(78, 94, 178, 0.30), 0 6px 14px rgba(42, 54, 112, 0.12);
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 16px;
+      color: #2B3875;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    #menu-sleep-btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+    .menu-sleep-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
     }
 
     /* Subtle parent-only long-press unlock control shown ONLY in Kiosk Mode */
@@ -1378,9 +1359,10 @@
       transform: translateY(0);
     }
 
-    /* Strict Kiosk Mode: hide Settings, Sound mute/unmute, and Favorite star toggles */
+    /* Strict Kiosk Mode: hide Settings, Sound mute/unmute, Theme toggle, and Favorite star toggles */
     #main-menu-overlay.kiosk-mode #menu-settings-btn,
     #main-menu-overlay.kiosk-mode #menu-mute-btn,
+    #main-menu-overlay.kiosk-mode #menu-theme-btn,
     #main-menu-overlay.kiosk-mode .menu-fav-btn {
       display: none !important;
     }
@@ -1391,128 +1373,145 @@
       padding-right: 4px;
     }
 
-    /* Shelves vertical container */
-    #menu-shelves {
+    /* ================= CATEGORY TAB BAR & RESPONSIVE GRID ================= */
+    #menu-tabs {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 2px max(16px, var(--sar)) 10px max(16px, var(--sal));
+      pointer-events: auto;
+      position: relative;
+      z-index: 18;
+    }
+
+    .menu-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 6px 14px 6px 12px;
+      border-radius: 999px;
+      background: var(--tab-bg, #FFF9E6);
+      border: 3px solid var(--tab-border, #F4C56A);
+      box-shadow: 0 3px 0 rgba(120, 84, 46, 0.16);
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 16px;
+      line-height: 1.1;
+      color: var(--tab-text, #6B4E31);
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .menu-tab-btn.hidden {
+      display: none;
+    }
+    .menu-tab-btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+    .menu-tab-btn.is-active {
+      background: var(--tab-active-bg, #F49D26);
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--tab-active-shadow, #C7770E), 0 6px 14px rgba(74, 50, 31, 0.14);
+      transform: translateY(-1px);
+    }
+    .menu-tab-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .menu-tab-icon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 1.5px 1.5px rgba(74, 50, 31, 0.16));
+      pointer-events: none;
+    }
+    .menu-tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      font-family: 'VarelaRound', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--tab-text, #5C3D1E);
+    }
+    .menu-tab-btn.is-active .menu-tab-count {
+      background: rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+    }
+
+    /* Scrollable grid wrapper */
+    #menu-grid-scroll {
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 4px 0 18px;
+      padding: 4px max(18px, var(--sar)) 20px max(18px, var(--sal));
       pointer-events: auto;
       scrollbar-width: thin;
       scrollbar-color: rgba(232, 155, 30, 0.5) transparent;
     }
 
-    .menu-shelf {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .menu-shelf.hidden {
-      display: none;
-    }
-
-    .menu-shelf-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
-    }
-
-    .menu-shelf-title-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 14px 5px 12px;
-      border-radius: 999px;
-      border: 3px solid #F7C97E;
-      box-shadow: 0 3px 0 rgba(120, 84, 46, 0.14);
-      font-family: 'LilitaOne', sans-serif;
-      font-size: 18px;
-      line-height: 1.1;
-    }
-    .menu-shelf-icon {
-      font-size: 17px;
-      line-height: 1;
-    }
-    .menu-shelf-count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 24px;
-      height: 22px;
-      padding: 0 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
-      font-family: 'VarelaRound', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      color: inherit;
-    }
-
-    .menu-shelf-nav {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .menu-shelf-arrow {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 2.5px solid #F7C97E;
-      background: rgba(255, 253, 245, 0.94);
-      box-shadow: 0 2px 0 rgba(120, 84, 46, 0.16);
-      font-family: 'LilitaOne', sans-serif;
-      font-size: 22px;
-      line-height: 1;
-      color: #6B4E31;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-    .menu-shelf-arrow:hover {
-      background: #FFF3D1;
-    }
-    .menu-shelf-arrow:active {
-      transform: scale(0.92);
-    }
-
-    /* Horizontal swipeable shelf track */
-    .menu-shelf-track {
-      display: flex;
-      flex-direction: row;
+    /* Responsive grid: 5 columns on wide desktop, 4 on medium/editor-pane, 2-3 on mobile portrait */
+    #menu-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 14px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: max(16px, env(safe-area-inset-left));
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-x: contain;
-      padding: 4px max(20px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
-      scrollbar-width: none;
+      max-width: 1180px;
+      margin: 0 auto;
+      align-items: stretch;
     }
-    .menu-shelf-track::-webkit-scrollbar {
-      display: none;
+    #menu-grid.is-stories {
+      grid-template-columns: repeat(3, minmax(210px, 310px));
+      justify-content: center;
+      gap: 16px;
+      max-width: 980px;
+    }
+    @media (max-width: 1080px) {
+      #menu-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+      #menu-grid.is-stories {
+        grid-template-columns: repeat(3, minmax(180px, 280px));
+        gap: 14px;
+      }
+    }
+    @media (max-width: 720px) {
+      #menu-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      #menu-grid.is-stories {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
     }
 
     /* Chunky toddler-friendly game card — entire card is the tap target, Tarsi is enlarged & uniform */
     .menu-game-card {
       position: relative;
-      flex: 0 0 auto;
-      width: 196px;
-      scroll-snap-align: start;
-      border-radius: 28px;
+      width: 100%;
+      border-radius: 26px;
       background: var(--card-bg, #FFFDF5);
       border: 4px solid #FFFFFF;
-      box-shadow: 0 6px 0 var(--card-border, #F7C97E), 0 10px 18px rgba(74, 50, 31, 0.12);
+      box-shadow: 0 5px 0 var(--card-border, #F7C97E), 0 8px 16px rgba(74, 50, 31, 0.11);
       transition: transform 0.15s cubic-bezier(0.22, 1.25, 0.36, 1);
     }
     .menu-game-card:hover {
@@ -1520,6 +1519,64 @@
     }
     .menu-game-card:active {
       transform: translateY(3px) scale(0.97);
+    }
+
+    /* Storybook card cover art inside Buku Cerita tab */
+    .menu-story-launch {
+      padding: 10px 10px 14px;
+      gap: 8px;
+    }
+    .menu-story-cover {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 10px rgba(74, 50, 31, 0.14);
+      background: #FFF6DC;
+      pointer-events: none;
+    }
+    .menu-story-cover-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .menu-story-cover-hero {
+      position: absolute;
+      left: 10%;
+      bottom: 4%;
+      height: 76%;
+      width: auto;
+      max-width: 54%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 5px rgba(74, 50, 31, 0.22));
+      animation: cardFloat 3.0s ease-in-out infinite;
+    }
+    .menu-story-cover-prop {
+      position: absolute;
+      right: 10%;
+      bottom: 6%;
+      height: 54%;
+      width: auto;
+      max-width: 40%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 4px rgba(74, 50, 31, 0.2));
+    }
+    .menu-story-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2px solid #FFFFFF;
+      color: #FFFFFF;
+      font-family: 'LilitaOne', sans-serif;
+      font-size: 12px;
+      line-height: 1.1;
+      box-shadow: 0 2px 6px rgba(74, 50, 31, 0.18);
     }
 
     .menu-card-launch {
@@ -1530,20 +1587,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
-      padding: 10px 10px 12px;
+      padding: 10px 8px 12px;
       background: transparent;
       border: none;
-      border-radius: 24px;
+      border-radius: 22px;
       cursor: pointer;
-      touch-action: pan-x pan-y;
+      touch-action: manipulation;
       text-align: center;
       color: #4A321F;
     }
 
     .menu-card-art {
       position: relative;
-      width: 156px;
-      height: 156px;
+      width: min(140px, 78%);
+      aspect-ratio: 1 / 1;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1842,52 +1899,64 @@
       }
     }
 
-    /* ================= MOBILE PORTRAIT (e.g. 390x844) ================= */
-    @media (max-width: 600px) {
-      .menu-header {
-        padding: 2px 10px 8px 10px;
-        gap: 6px;
-        flex-wrap: wrap;
+    /* Compact side labels on medium/editor-pane widths so centered title has breathing room */
+    @media (max-width: 920px) {
+      .menu-settings-prefix {
+        display: none;
       }
-      .menu-brand-wrap {
-        flex: 1 1 auto;
+      .menu-trophy-label {
+        display: none;
+      }
+    }
+
+    /* ================= MOBILE PORTRAIT (e.g. 390x844) ================= */
+    @media (max-width: 680px) {
+      .menu-header {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        padding: 2px 10px 8px 10px;
+        gap: 6px 8px;
+      }
+      .menu-header-left {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+      }
+      .menu-header-right {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
         gap: 6px;
+      }
+      .menu-header-center {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: center;
+        width: 100%;
       }
       #menu-logo-btn {
-        gap: 8px;
-        padding: 5px 12px 5px 6px;
+        gap: 9px;
+        padding: 5px 14px 5px 7px;
         border-width: 3px;
         max-width: 100%;
       }
       .menu-logo-img-wrap {
-        width: 56px;
-        height: 56px;
+        width: 52px;
+        height: 52px;
         margin: -2px 0;
       }
       .menu-title-text {
-        font-size: 22px;
+        font-size: 23px;
         -webkit-text-stroke: 4px #FFFFFF;
       }
       .menu-tagline {
-        font-size: 11px;
+        font-size: 11.5px;
         white-space: normal;
         line-height: 1.12;
       }
-      #menu-tarsi-buddy {
-        width: 58px;
-        height: 58px;
-      }
-      #menu-tarsi-buddy-img {
-        width: 56px;
-        height: 56px;
-      }
-      .menu-logo-sound-dot {
-        width: 18px;
-        height: 18px;
-        font-size: 9px;
-      }
-      .menu-top-controls {
-        gap: 6px;
+      #menu-idle-cheer-pill {
+        font-size: 12px;
+        padding: 3px 10px;
       }
       #menu-trophy-btn {
         height: 44px;
@@ -1917,55 +1986,93 @@
         width: 44px;
         height: 44px;
       }
-      #menu-shelves {
-        gap: 14px;
-        padding: 4px 0 18px;
+      #menu-tabs {
+        gap: 5px;
+        padding: 2px 8px 8px;
       }
-      .menu-shelf-head {
-        padding: 0 14px;
+      .menu-tab-btn {
+        min-height: 38px;
+        padding: 4px 9px 4px 7px;
+        font-size: 13.5px;
+        gap: 5px;
+        border-width: 2.5px;
       }
-      .menu-shelf-title-pill {
-        font-size: 17px;
-        padding: 5px 12px;
+      .menu-tab-icon {
+        width: 20px;
+        height: 20px;
       }
-      .menu-shelf-track {
+      .menu-tab-count {
+        min-width: 19px;
+        height: 17px;
+        font-size: 11px;
+        padding: 0 4px;
+      }
+      #menu-grid-scroll {
+        padding: 2px 12px 18px;
+      }
+      #menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      #menu-grid.is-stories {
+        grid-template-columns: 1fr;
+        max-width: 360px;
         gap: 12px;
-        padding: 4px 16px 10px 14px;
-        scroll-padding-inline: 14px;
       }
       .menu-game-card {
-        width: 162px;
-        border-radius: 24px;
+        border-radius: 22px;
+        border-width: 3.5px;
       }
       .menu-card-launch {
-        padding: 8px 8px 10px;
+        padding: 8px 6px 10px;
         gap: 3px;
       }
+      .menu-story-launch {
+        padding: 9px 9px 12px;
+        gap: 7px;
+      }
       .menu-card-art {
-        width: 128px;
-        height: 128px;
+        width: min(116px, 76%);
       }
       .menu-card-cue svg {
-        width: 26px;
-        height: 26px;
+        width: 24px;
+        height: 24px;
       }
       .menu-card-title {
-        font-size: 17px;
+        font-size: 16.5px;
       }
       .menu-card-sub {
-        font-size: 12.5px;
+        font-size: 12px;
       }
     }
 
     /* ================= MOBILE LANDSCAPE (e.g. 844x390) ================= */
     @media (max-height: 470px) {
       #main-menu-overlay {
-        padding-top: max(6px, env(safe-area-inset-top));
-        padding-bottom: max(4px, env(safe-area-inset-bottom));
+        padding-top: max(6px, var(--sat));
+        padding-bottom: max(4px, var(--sab));
       }
       .menu-header {
-        padding: 0 max(14px, env(safe-area-inset-right)) 4px max(14px, env(safe-area-inset-left));
-        flex-wrap: nowrap;
+        grid-template-columns: 1fr auto 1fr;
+        grid-template-rows: auto;
+        padding: 0 max(14px, var(--sar)) 4px max(14px, var(--sal));
+        gap: 8px;
+      }
+      .menu-header-left {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+      }
+      .menu-header-center {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: center;
+        width: auto;
+      }
+      .menu-header-right {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
       }
       #menu-logo-btn {
         gap: 9px;
@@ -1974,29 +2081,17 @@
         box-shadow: 0 3px 0 rgba(209, 146, 46, 0.3);
       }
       .menu-logo-img-wrap {
-        width: 48px;
-        height: 48px;
+        width: 46px;
+        height: 46px;
         margin: -2px 0;
       }
       .menu-title-text {
-        font-size: 23px;
+        font-size: 22px;
         -webkit-text-stroke: 4px #FFFFFF;
       }
       .menu-tagline {
         font-size: 11px;
-      }
-      #menu-tarsi-buddy {
-        width: 54px;
-        height: 54px;
-      }
-      #menu-tarsi-buddy-img {
-        width: 52px;
-        height: 52px;
-      }
-      .menu-logo-sound-dot {
-        width: 17px;
-        height: 17px;
-        font-size: 9px;
+        white-space: nowrap;
       }
       #menu-trophy-btn {
         height: 44px;
@@ -2012,38 +2107,64 @@
         width: 44px;
         height: 44px;
       }
-      #menu-shelves {
-        gap: 8px;
-        padding: 2px 0 10px;
+      #menu-tabs {
+        gap: 5px;
+        padding: 2px max(14px, var(--sar)) 6px max(14px, var(--sal));
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: safe center;
+        scrollbar-width: none;
       }
-      .menu-shelf {
-        gap: 4px;
+      #menu-tabs::-webkit-scrollbar {
+        display: none;
       }
-      .menu-shelf-title-pill {
-        font-size: 15px;
-        padding: 3px 11px;
+      .menu-tab-btn {
+        flex: 0 0 auto;
+        min-height: 38px;
+        padding: 4px 9px 4px 7px;
+        gap: 5px;
+        font-size: 13.5px;
         border-width: 2.5px;
       }
-      .menu-shelf-track {
+      .menu-tab-icon {
+        width: 20px;
+        height: 20px;
+      }
+      #menu-grid-scroll {
+        padding: 2px max(14px, var(--sar)) 12px max(14px, var(--sal));
+      }
+      #menu-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 10px;
-        padding: 2px max(16px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+      }
+      #menu-grid.is-stories {
+        grid-template-columns: repeat(3, minmax(190px, 260px));
+        justify-content: center;
+        gap: 10px;
       }
       .menu-game-card {
-        width: 214px;
-        border-radius: 22px;
+        border-radius: 20px;
         border-width: 3px;
         box-shadow: 0 4px 0 var(--card-border, #F7C97E), 0 6px 12px rgba(74, 50, 31, 0.10);
       }
       .menu-card-launch {
-        flex-direction: row;
+        flex-direction: column;
         align-items: center;
-        text-align: left;
-        padding: 6px 10px 6px 8px;
-        gap: 8px;
+        text-align: center;
+        padding: 6px 6px 8px;
+        gap: 2px;
+      }
+      .menu-story-launch {
+        padding: 7px 8px 9px;
+        gap: 5px;
+      }
+      .menu-story-cover {
+        aspect-ratio: 16 / 9;
+        border-radius: 14px;
       }
       .menu-card-art {
-        width: 88px;
-        height: 88px;
+        width: 78px;
+        height: 78px;
         flex-shrink: 0;
       }
       .menu-card-cue {
@@ -2051,38 +2172,279 @@
         top: -2px;
       }
       .menu-card-cue svg {
-        width: 22px;
-        height: 22px;
+        width: 20px;
+        height: 20px;
       }
       .menu-cue-pill {
         font-size: 10px;
         padding: 2px 6px;
       }
       .menu-card-info {
-        align-items: flex-start;
-        gap: 2px;
-        padding-right: 32px;
+        align-items: center;
+        gap: 1px;
+        padding-right: 0;
       }
       .menu-card-title {
-        font-size: 16px;
+        font-size: 14.5px;
       }
       .menu-card-sub {
-        font-size: 12px;
+        font-size: 11px;
       }
       .menu-fav-btn {
         top: 0;
         right: 0;
+        width: 40px;
+        height: 40px;
+      }
+      .menu-fav-btn::before {
+        width: 28px;
+        height: 28px;
+      }
+      .menu-fav-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+      #menu-theme-btn {
         width: 44px;
         height: 44px;
       }
-      .menu-fav-btn::before {
-        width: 30px;
-        height: 30px;
+      #menu-sleep-btn {
+        height: 44px;
+        padding: 0 10px 0 8px;
+        font-size: 14px;
+        gap: 4px;
       }
-      .menu-fav-btn svg {
-        width: 18px;
-        height: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .menu-sleep-label {
+        display: none;
       }
+      #menu-sleep-btn {
+        padding: 0 11px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      #menu-theme-btn {
+        width: 44px;
+        height: 44px;
+      }
+      #menu-sleep-btn {
+        height: 44px;
+        padding: 0 10px;
+      }
+      .menu-sleep-label {
+        display: none;
+      }
+    }
+
+    /* ================= NIGHT MODE (MODE MALAM — LOW-GLARE STARRY NIGHT) ================= */
+    html.night-mode,
+    body.night-mode,
+    body.night-mode #game-canvas {
+      background: #0B1228;
+    }
+
+    #main-menu-overlay.night-mode #menu-logo-btn {
+      background: linear-gradient(180deg, #1E2A4D 0%, #141E3A 100%);
+      border-color: #B9934E;
+      box-shadow: 0 5px 0 rgba(9, 14, 34, 0.55), 0 8px 20px rgba(4, 8, 22, 0.42);
+    }
+    #main-menu-overlay.night-mode .menu-title-text {
+      color: #F48572;
+      -webkit-text-stroke: 5px #111936;
+      text-shadow: 0 3px 0 rgba(6, 10, 24, 0.55);
+    }
+    #main-menu-overlay.night-mode .menu-title-amp {
+      color: #5CD0C2;
+    }
+    #main-menu-overlay.night-mode .menu-title-tariq {
+      color: #F7AE52;
+    }
+    #main-menu-overlay.night-mode .menu-tagline {
+      color: #D8CBB2;
+    }
+    #main-menu-overlay.night-mode #menu-idle-cheer-pill {
+      background: #1B2648;
+      border-color: #C7A054;
+      color: #F7E4B6;
+      box-shadow: 0 4px 14px rgba(4, 8, 22, 0.45);
+    }
+
+    #main-menu-overlay.night-mode #menu-trophy-btn {
+      background: linear-gradient(180deg, #27345E 0%, #1B2547 100%);
+      border-color: #C29A4E;
+      color: #F5E6C4;
+      box-shadow: 0 4px 0 rgba(8, 12, 30, 0.52), 0 6px 14px rgba(4, 8, 22, 0.32);
+    }
+    #main-menu-overlay.night-mode .menu-trophy-star-pill {
+      background: #131B36;
+      border-color: #B68F46;
+      color: #FFD97D;
+    }
+
+    #main-menu-overlay.night-mode #menu-sleep-btn {
+      background: linear-gradient(180deg, #2B3970 0%, #1E2954 100%);
+      border-color: #9AA9F0;
+      color: #F3E9CE;
+      box-shadow: 0 4px 0 rgba(8, 12, 30, 0.52), 0 0 14px rgba(154, 169, 240, 0.22);
+    }
+
+    #main-menu-overlay.night-mode #menu-settings-btn {
+      background: #1B2648;
+      border-color: #8D7C56;
+      color: #F2E5C8;
+      box-shadow: 0 3px 0 rgba(8, 12, 30, 0.48);
+    }
+    #main-menu-overlay.night-mode .menu-settings-prefix {
+      color: #B8AE98;
+    }
+
+    #main-menu-overlay.night-mode #menu-theme-btn {
+      background: #1F2C54;
+      border-color: #C7A054;
+      box-shadow: 0 3px 0 rgba(8, 12, 30, 0.48), 0 0 12px rgba(255, 209, 102, 0.22);
+    }
+
+    #main-menu-overlay.night-mode #menu-mute-btn {
+      background: #1B2648;
+      border-color: #8D7C56;
+      color: #F2E5C8;
+      box-shadow: 0 3px 0 rgba(8, 12, 30, 0.48);
+    }
+    #main-menu-overlay.night-mode #menu-mute-btn.is-muted {
+      background: #6E333E;
+      border-color: #B85D6C;
+      color: #FFE4E8;
+    }
+
+    #main-menu-overlay.night-mode #menu-kiosk-unlock-btn {
+      background: rgba(24, 34, 66, 0.78);
+      border-color: rgba(168, 148, 106, 0.55);
+      color: #D8CBB2;
+    }
+    #main-menu-overlay.night-mode #menu-kiosk-unlock-hint {
+      background: rgba(15, 23, 46, 0.94);
+      border-color: #B9934E;
+      color: #F7EAD0;
+    }
+
+    #main-menu-overlay.night-mode .menu-tab-btn {
+      background: rgba(24, 35, 68, 0.88);
+      border-color: rgba(146, 162, 214, 0.45);
+      color: #E8DFC8;
+      box-shadow: 0 3px 0 rgba(7, 11, 28, 0.48);
+    }
+    #main-menu-overlay.night-mode .menu-tab-btn.is-active {
+      background: var(--tab-active-bg, #C78A28);
+      border-color: #F5DCA2;
+      color: #FFFDF7;
+      box-shadow: 0 4px 0 rgba(7, 11, 28, 0.55), 0 6px 16px rgba(4, 8, 22, 0.36);
+    }
+    #main-menu-overlay.night-mode .menu-tab-count {
+      background: rgba(12, 18, 38, 0.65);
+      color: #F3E4BE;
+    }
+    #main-menu-overlay.night-mode .menu-tab-btn.is-active .menu-tab-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+    }
+
+    #main-menu-overlay.night-mode #menu-grid-scroll {
+      scrollbar-color: rgba(185, 147, 78, 0.45) transparent;
+    }
+
+    #main-menu-overlay.night-mode .menu-game-card {
+      background: linear-gradient(180deg, #1E2B4E 0%, #162140 100%);
+      border-color: rgba(174, 186, 228, 0.34);
+      box-shadow: 0 5px 0 rgba(8, 12, 30, 0.62), 0 8px 18px rgba(4, 8, 22, 0.34);
+    }
+    #main-menu-overlay.night-mode .menu-card-tarsi-img {
+      filter: brightness(0.93) drop-shadow(0 5px 6px rgba(4, 8, 22, 0.45));
+    }
+    #main-menu-overlay.night-mode .menu-card-title {
+      color: #F7EAD0;
+    }
+    #main-menu-overlay.night-mode .menu-card-sub {
+      color: #B4C0DE;
+    }
+    #main-menu-overlay.night-mode .menu-story-cover {
+      border-color: rgba(185, 147, 78, 0.5);
+      background: #141E3A;
+    }
+    #main-menu-overlay.night-mode .menu-story-cover-bg {
+      filter: brightness(0.84);
+    }
+    #main-menu-overlay.night-mode .menu-fav-btn::before {
+      background: rgba(16, 24, 48, 0.90);
+      border-color: rgba(168, 148, 106, 0.55);
+    }
+    #main-menu-overlay.night-mode .menu-fav-btn.is-fav::before {
+      background: #2C2E4A;
+      border-color: #D9A944;
+    }
+
+    /* Warm dark modals when Night Mode is active so opening settings doesn't flash bright white */
+    body.night-mode #parent-settings-backdrop,
+    body.night-mode #minigame-settings-backdrop,
+    body.night-mode #trophy-gallery-backdrop {
+      background: rgba(4, 8, 20, 0.72);
+    }
+    body.night-mode .settings-card,
+    body.night-mode .trophy-modal-card {
+      background: #17213E;
+      border-color: #9E8248;
+      color: #F3E7CE;
+      box-shadow: 0 12px 0 rgba(7, 11, 28, 0.6), 0 22px 44px rgba(2, 5, 14, 0.55);
+    }
+    body.night-mode .settings-title,
+    body.night-mode .trophy-modal-title {
+      color: #F7C768;
+    }
+    body.night-mode .settings-label,
+    body.night-mode .settings-toggle-text,
+    body.night-mode .trophy-section-label,
+    body.night-mode .trophy-cup-name,
+    body.night-mode .trophy-sticker-name {
+      color: #F2E5C8;
+    }
+    body.night-mode .settings-hint,
+    body.night-mode .trophy-cup-req {
+      color: #AEBBD8;
+    }
+    body.night-mode .settings-input,
+    body.night-mode .settings-toggle-row {
+      background: #101830;
+      border-color: #4A5A8C;
+      color: #F5EAD4;
+    }
+    body.night-mode .settings-toggle-row:has(input:checked) {
+      border-color: #52C488;
+      background: #162B3A;
+    }
+    body.night-mode .settings-btn-cancel {
+      background: #273459;
+      color: #E6DEC8;
+      box-shadow: 0 4px 0 #141C34;
+    }
+    body.night-mode .trophy-modal-head {
+      background: linear-gradient(180deg, #1E2A4D 0%, #16203C 100%);
+      border-bottom-color: #7E683B;
+    }
+    body.night-mode .trophy-hero-bar {
+      background: #121B34;
+      border-color: #5A6B9C;
+    }
+    body.night-mode .trophy-hero-pill {
+      background: #1B2748;
+      color: #F7D88B;
+      border-color: #B9934E;
+    }
+    body.night-mode .trophy-cup-card,
+    body.night-mode .trophy-sticker-card {
+      background: #1E2B4E;
+      border-color: #5A6B9C;
     }
   </style>
 </head>
@@ -2091,24 +2453,7 @@
 
   <div id="main-menu-overlay" aria-label="Menu Utama TepuQ &amp; TariQ">
     <header class="menu-header">
-      <div class="menu-brand-wrap">
-        <button type="button" id="menu-logo-btn" aria-label="TepuQ dan TariQ — Sapa Tarsi">
-          <span class="menu-logo-img-wrap">
-            <img class="menu-logo-img" src="assets/sprites/logo_tepuq_tariq.svg" alt="Logo TepuQ &amp; TariQ" draggable="false">
-          </span>
-          <span class="menu-brand-text">
-            <span class="menu-title-text">TepuQ <span class="menu-title-amp">&amp;</span> <span class="menu-title-tariq">TariQ</span></span>
-            <span class="menu-tagline">Main Sambil Belajar Bersama Tarsi!</span>
-          </span>
-        </button>
-        <button type="button" id="menu-tarsi-buddy" aria-label="Sapa dan menari bersama Tarsi">
-          <img id="menu-tarsi-buddy-img" src="assets/sprites/mascot_idle.png" alt="Tarsi" draggable="false">
-          <span class="menu-tarsi-sparkle menu-tarsi-sparkle-1" aria-hidden="true">✨</span>
-          <span class="menu-tarsi-sparkle menu-tarsi-sparkle-2" aria-hidden="true">⭐</span>
-          <span class="menu-logo-sound-dot" aria-hidden="true">🔊</span>
-        </button>
-      </div>
-      <div class="menu-top-controls">
+      <div class="menu-header-left">
         <button type="button" id="menu-trophy-btn" aria-label="Galeri Piala dan Stiker">
           <svg class="menu-trophy-icon" viewBox="0 0 32 32" aria-hidden="true">
             <path d="M9 6h14v7c0 4.6-3.1 8.2-7 8.2S9 17.6 9 13V6z" fill="#F4A926" stroke="#B56E08" stroke-width="2" stroke-linejoin="round" />
@@ -2122,6 +2467,27 @@
           <span class="menu-trophy-star-pill">⭐ <span id="menu-trophy-stars">0</span></span>
           <span id="menu-trophy-gift-dot" aria-hidden="true">🎁</span>
         </button>
+        <button type="button" id="menu-sleep-btn" aria-label="Mode Tidur — Musik pengantar tidur">
+          <svg class="menu-sleep-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18.6 14.6A7.6 7.6 0 0 1 9.4 5.4a7.8 7.8 0 1 0 9.2 9.2z" fill="#FFD166" stroke="#C98A1A" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M16.8 4.4l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" fill="#FFE8A3" />
+          </svg>
+          <span class="menu-sleep-label">Tidur</span>
+        </button>
+      </div>
+      <div class="menu-header-center">
+        <button type="button" id="menu-logo-btn" aria-label="TepuQ dan TariQ — Sapa Tarsi">
+          <span class="menu-logo-img-wrap">
+            <img class="menu-logo-img" src="assets/sprites/logo_tepuq_tariq.svg" alt="Logo TepuQ &amp; TariQ" draggable="false">
+          </span>
+          <span class="menu-brand-text">
+            <span class="menu-title-text">TepuQ <span class="menu-title-amp">&amp;</span> <span class="menu-title-tariq">TariQ</span></span>
+            <span class="menu-tagline">Main Sambil Belajar Bersama Tarsi!</span>
+          </span>
+        </button>
+        <div id="menu-idle-cheer-pill" role="status" aria-live="polite"></div>
+      </div>
+      <div class="menu-header-right">
         <button type="button" id="menu-settings-btn" aria-label="Pengaturan Orang Tua">
           <svg class="menu-gear-icon" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="7" fill="#E89B1E" />
@@ -2140,6 +2506,7 @@
           <span class="menu-settings-prefix">Nama:</span>
           <span id="menu-child-name">Qila</span>
         </button>
+        <button type="button" id="menu-theme-btn" aria-label="Ganti ke Mode Malam" title="Mode Malam"></button>
         <button type="button" id="menu-mute-btn" aria-label="Matikan suara"></button>
         <div id="menu-kiosk-unlock-wrap">
           <button type="button" id="menu-kiosk-unlock-btn" aria-label="Tahan 1,5 detik untuk Pengaturan Orang Tua">
@@ -2158,7 +2525,10 @@
       </div>
     </header>
 
-    <main id="menu-shelves" aria-label="Rak Permainan"></main>
+    <nav id="menu-tabs" role="tablist" aria-label="Kategori Permainan"></nav>
+    <main id="menu-grid-scroll" aria-label="Daftar Permainan">
+      <div id="menu-grid" role="list"></div>
+    </main>
   </div>
 
   <div id="parent-settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
@@ -2181,7 +2551,7 @@
           <input id="kiosk-mode-checkbox" class="settings-checkbox" type="checkbox">
           <span class="settings-toggle-text">Mode Kiosk (Aman untuk Anak)</span>
         </label>
-        <p class="settings-hint">Sembunyikan pengaturan, tombol suara, dan tombol favorit. Tahan tombol Rumah atau Gembok selama 1,5 detik untuk keluar atau membuka pengaturan.</p>
+        <p class="settings-hint">Sembunyikan pengaturan, tombol tema, tombol suara, dan tombol favorit. Tahan tombol Rumah atau Gembok selama 1,5 detik untuk keluar atau membuka pengaturan.</p>
       </div>
       <div class="settings-actions">
         <button type="button" id="settings-cancel-btn" class="settings-btn settings-btn-cancel">Tutup</button>
@@ -2243,7 +2613,7 @@
           </div>
           <div class="trophy-hero-pill trophy-hero-pill-stickers">
             <span aria-hidden="true">🎨</span>
-            <span id="trophy-sticker-count">0 / 22 Stiker</span>
+            <span id="trophy-sticker-count">0 / 24 Stiker</span>
           </div>
         </div>
         <div>

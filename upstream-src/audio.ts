@@ -66,6 +66,7 @@ export function getBgmTrackForContext(context: 'menu' | ActiveGame): BgmTrackId 
     // Geser & Kreasi: Drag, Draw, Color, Trace & Puzzles
     case 'warna':
     case 'gambar':
+    case 'stempel':
     case 'garis':
     case 'tulis':
     case 'bentuk':
@@ -77,6 +78,7 @@ export function getBgmTrackForContext(context: 'menu' | ActiveGame): BgmTrackId 
     case 'rasa':
     case 'hibur':
     case 'sopan':
+    case 'cerita':
     case 'musik':
     default:
       return 'bgm_playroom';
@@ -122,6 +124,9 @@ const AUDIO_MANIFEST: Record<string, string> = {
   sfx_umpet_rusa: 'assets/audio/sfx_umpet_rusa.wav',
   sfx_hibur_pop: 'assets/audio/sfx_hibur_pop.wav',
   sfx_hibur_comfort: 'assets/audio/sfx_hibur_comfort.wav',
+  // TepuQ Stempel animal stamp sound effects
+  sfx_stempel_tarsi: 'assets/audio/sfx_stempel_tarsi.wav',
+  sfx_stempel_kupu: 'assets/audio/sfx_stempel_kupu.wav',
 };
 
 const BGM_SECONDARY_MANIFEST: Record<string, string> = {
@@ -604,6 +609,89 @@ const VOICE_MANIFEST: Record<string, string> = {
   vo_sopan_fb_salah_minum: 'assets/audio/vo_sopan_fb_salah_minum.mp3',
   vo_sopan_fb_salah_lain: 'assets/audio/vo_sopan_fb_salah_lain.mp3',
   vo_sopan_celebrate: 'assets/audio/vo_sopan_celebrate.mp3',
+  // Buku Cerita Tarsi voice lines
+  vo_cerita_choose: 'assets/audio/vo_cerita_choose.mp3',
+  vo_cerita_celebrate: 'assets/audio/vo_cerita_celebrate.mp3',
+  vo_cerita1_title: 'assets/audio/vo_cerita1_title.mp3',
+  vo_cerita1_p1: 'assets/audio/vo_cerita1_p1.mp3',
+  vo_cerita1_p1_act: 'assets/audio/vo_cerita1_p1_act.mp3',
+  vo_cerita1_p2: 'assets/audio/vo_cerita1_p2.mp3',
+  vo_cerita1_p2_act: 'assets/audio/vo_cerita1_p2_act.mp3',
+  vo_cerita1_p3: 'assets/audio/vo_cerita1_p3.mp3',
+  vo_cerita1_p3_act: 'assets/audio/vo_cerita1_p3_act.mp3',
+  vo_cerita1_p4: 'assets/audio/vo_cerita1_p4.mp3',
+  vo_cerita1_p4_act: 'assets/audio/vo_cerita1_p4_act.mp3',
+  vo_cerita1_p5: 'assets/audio/vo_cerita1_p5.mp3',
+  vo_cerita2_title: 'assets/audio/vo_cerita2_title.mp3',
+  vo_cerita2_p1: 'assets/audio/vo_cerita2_p1.mp3',
+  vo_cerita2_p1_act: 'assets/audio/vo_cerita2_p1_act.mp3',
+  vo_cerita2_p2: 'assets/audio/vo_cerita2_p2.mp3',
+  vo_cerita2_p2_act: 'assets/audio/vo_cerita2_p2_act.mp3',
+  vo_cerita2_p3: 'assets/audio/vo_cerita2_p3.mp3',
+  vo_cerita2_p3_act: 'assets/audio/vo_cerita2_p3_act.mp3',
+  vo_cerita2_p4: 'assets/audio/vo_cerita2_p4.mp3',
+  vo_cerita2_p4_act: 'assets/audio/vo_cerita2_p4_act.mp3',
+  vo_cerita2_p5: 'assets/audio/vo_cerita2_p5.mp3',
+  vo_cerita3_title: 'assets/audio/vo_cerita3_title.mp3',
+  vo_cerita3_p1: 'assets/audio/vo_cerita3_p1.mp3',
+  vo_cerita3_p1_act: 'assets/audio/vo_cerita3_p1_act.mp3',
+  vo_cerita3_p2: 'assets/audio/vo_cerita3_p2.mp3',
+  vo_cerita3_p2_act: 'assets/audio/vo_cerita3_p2_act.mp3',
+  vo_cerita3_p3: 'assets/audio/vo_cerita3_p3.mp3',
+  vo_cerita3_p3_act: 'assets/audio/vo_cerita3_p3_act.mp3',
+  vo_cerita3_p4: 'assets/audio/vo_cerita3_p4.mp3',
+  vo_cerita3_p4_act: 'assets/audio/vo_cerita3_p4_act.mp3',
+  vo_cerita3_p5: 'assets/audio/vo_cerita3_p5.mp3',
+  vo_cerita3_p5_act: 'assets/audio/vo_cerita3_p5_act.mp3',
+  vo_cerita4_title: 'assets/audio/vo_cerita4_title.mp3',
+  vo_cerita4_p1: 'assets/audio/vo_cerita4_p1.mp3',
+  vo_cerita4_p1_act: 'assets/audio/vo_cerita4_p1_act.mp3',
+  vo_cerita4_p2: 'assets/audio/vo_cerita4_p2.mp3',
+  vo_cerita4_p2_act: 'assets/audio/vo_cerita4_p2_act.mp3',
+  vo_cerita4_p3: 'assets/audio/vo_cerita4_p3.mp3',
+  vo_cerita4_p3_act: 'assets/audio/vo_cerita4_p3_act.mp3',
+  vo_cerita4_p4: 'assets/audio/vo_cerita4_p4.mp3',
+  vo_cerita4_p4_act: 'assets/audio/vo_cerita4_p4_act.mp3',
+  vo_cerita4_p5: 'assets/audio/vo_cerita4_p5.mp3',
+  vo_cerita4_p5_act: 'assets/audio/vo_cerita4_p5_act.mp3',
+  vo_cerita5_title: 'assets/audio/vo_cerita5_title.mp3',
+  vo_cerita5_p1: 'assets/audio/vo_cerita5_p1.mp3',
+  vo_cerita5_p1_act: 'assets/audio/vo_cerita5_p1_act.mp3',
+  vo_cerita5_p2: 'assets/audio/vo_cerita5_p2.mp3',
+  vo_cerita5_p2_act: 'assets/audio/vo_cerita5_p2_act.mp3',
+  vo_cerita5_p3: 'assets/audio/vo_cerita5_p3.mp3',
+  vo_cerita5_p3_act: 'assets/audio/vo_cerita5_p3_act.mp3',
+  vo_cerita5_p4: 'assets/audio/vo_cerita5_p4.mp3',
+  vo_cerita5_p4_act: 'assets/audio/vo_cerita5_p4_act.mp3',
+  vo_cerita5_p5: 'assets/audio/vo_cerita5_p5.mp3',
+  vo_cerita5_p5_act: 'assets/audio/vo_cerita5_p5_act.mp3',
+  vo_cerita6_title: 'assets/audio/vo_cerita6_title.mp3',
+  vo_cerita6_p1: 'assets/audio/vo_cerita6_p1.mp3',
+  vo_cerita6_p1_act: 'assets/audio/vo_cerita6_p1_act.mp3',
+  vo_cerita6_p2: 'assets/audio/vo_cerita6_p2.mp3',
+  vo_cerita6_p2_act: 'assets/audio/vo_cerita6_p2_act.mp3',
+  vo_cerita6_p3: 'assets/audio/vo_cerita6_p3.mp3',
+  vo_cerita6_p3_act: 'assets/audio/vo_cerita6_p3_act.mp3',
+  vo_cerita6_p4: 'assets/audio/vo_cerita6_p4.mp3',
+  vo_cerita6_p4_act: 'assets/audio/vo_cerita6_p4_act.mp3',
+  vo_cerita6_p5: 'assets/audio/vo_cerita6_p5.mp3',
+  vo_cerita6_p5_act: 'assets/audio/vo_cerita6_p5_act.mp3',
+  vo_cerita7_title: 'assets/audio/vo_cerita7_title.mp3',
+  vo_cerita7_p1: 'assets/audio/vo_cerita7_p1.mp3',
+  vo_cerita7_p1_act: 'assets/audio/vo_cerita7_p1_act.mp3',
+  vo_cerita7_p2: 'assets/audio/vo_cerita7_p2.mp3',
+  vo_cerita7_p2_act: 'assets/audio/vo_cerita7_p2_act.mp3',
+  vo_cerita7_p3: 'assets/audio/vo_cerita7_p3.mp3',
+  vo_cerita7_p3_act: 'assets/audio/vo_cerita7_p3_act.mp3',
+  vo_cerita7_p4: 'assets/audio/vo_cerita7_p4.mp3',
+  vo_cerita7_p4_act: 'assets/audio/vo_cerita7_p4_act.mp3',
+  vo_cerita7_p5: 'assets/audio/vo_cerita7_p5.mp3',
+  vo_cerita7_p5_act: 'assets/audio/vo_cerita7_p5_act.mp3',
+  // TepuQ Stempel voice lines
+  vo_stempel_intro: 'assets/audio/vo_stempel_intro.mp3',
+  vo_stempel_taman: 'assets/audio/vo_stempel_taman.mp3',
+  vo_stempel_pantai: 'assets/audio/vo_stempel_pantai.mp3',
+  vo_stempel_angkasa: 'assets/audio/vo_stempel_angkasa.mp3',
 };
 
 const INDONESIAN_DIGIT_WORDS: Record<string, string> = {
@@ -668,6 +756,7 @@ export class GameAudio {
   private currentUtterance: SpeechSynthesisUtterance | null = null;
   private voiceQueue: QueuedVoiceItem[] = [];
   private isVoicePlaying = false;
+  private currentVoiceKey: string | null = null;
   private playbackToken = 0;
   private fallbackTimerId: ReturnType<typeof setTimeout> | null = null;
   private nextQueueTimerId: ReturnType<typeof setTimeout> | null = null;
@@ -682,6 +771,12 @@ export class GameAudio {
   private musikBeatActive = false;
   private voiceDuckActive = false;
   private voiceDuckReleaseTimerId: ReturnType<typeof setTimeout> | null = null;
+  private monophonicSfxBuffers = new Map<string, AudioBuffer>();
+  private monophonicSfxLoadPromises = new Map<string, Promise<AudioBuffer | null>>();
+  private currentAnimalSfxSource: AudioBufferSourceNode | null = null;
+  private currentAnimalSfxGain: GainNode | null = null;
+  private lastAnimalSfxAtMs = 0;
+  private lastAnimalSfxKey: string | null = null;
 
   constructor() {
     this.audio = createAudio({
@@ -750,7 +845,10 @@ export class GameAudio {
     this.desiredBgmTrack = nextTrack;
 
     // Balance BGM energy per context so voices and instrument play remain crystal clear
-    if (context === 'menu') {
+    if (context === 'tidur') {
+      this.modeDuckFactor = 0;
+      this.musikBeatActive = false;
+    } else if (context === 'menu') {
       this.modeDuckFactor = 1.0;
       this.musikBeatActive = false;
     } else if (context === 'musik') {
@@ -909,6 +1007,146 @@ export class GameAudio {
       return;
     }
     this.audio.playSfx(key, opts);
+  }
+
+  private loadMonophonicSfxKey(key: string): Promise<AudioBuffer | null> {
+    const existing = this.monophonicSfxBuffers.get(key);
+    if (existing) return Promise.resolve(existing);
+
+    const inflight = this.monophonicSfxLoadPromises.get(key);
+    if (inflight) return inflight;
+
+    const url = AUDIO_MANIFEST[key];
+    const ctx = this.audio.context;
+    if (!url || !ctx) return Promise.resolve(null);
+
+    const promise = (async () => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const buf = await res.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(buf);
+        this.monophonicSfxBuffers.set(key, decoded);
+        return decoded;
+      } catch {
+        return null;
+      } finally {
+        this.monophonicSfxLoadPromises.delete(key);
+      }
+    })();
+
+    this.monophonicSfxLoadPromises.set(key, promise);
+    return promise;
+  }
+
+  public preloadMonophonicSfxKeys(keys: string[]): void {
+    if (!this.audio.context) return;
+    for (const key of keys) {
+      if (AUDIO_MANIFEST[key] && !this.monophonicSfxBuffers.has(key)) {
+        void this.loadMonophonicSfxKey(key);
+      }
+    }
+  }
+
+  public stopAnimalStampSfx(fadeSec = 0.025): void {
+    const src = this.currentAnimalSfxSource;
+    const gain = this.currentAnimalSfxGain;
+    this.currentAnimalSfxSource = null;
+    this.currentAnimalSfxGain = null;
+    if (!src) return;
+
+    const ctx = this.audio.context;
+    try {
+      src.onended = null;
+      if (ctx && gain && ctx.state === 'running' && fadeSec > 0.004) {
+        const now = ctx.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+        gain.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+        src.stop(now + fadeSec + 0.006);
+      } else {
+        src.stop();
+        src.disconnect();
+      }
+    } catch {
+      // ignore if already stopped
+    }
+  }
+
+  /**
+   * Plays an animal stamp sound monophonically on the SFX bus with rapid-tap throttling
+   * and smooth fade-out of any previous animal stamp sound so toddler rapid taps never
+   * stack harshly.
+   */
+  public playAnimalStampSfx(
+    key: string,
+    opts?: { volume?: number; rate?: number; jitter?: number; minGapMs?: number }
+  ): boolean {
+    if (this.audio.isMuted()) return false;
+    const url = AUDIO_MANIFEST[key];
+    if (!url) return false;
+
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const sameKey = this.lastAnimalSfxKey === key;
+    const minGap = sameKey ? (opts?.minGapMs ?? 160) : Math.min(85, opts?.minGapMs ?? 85);
+    if (nowMs - this.lastAnimalSfxAtMs < minGap) {
+      return false;
+    }
+
+    this.lastAnimalSfxAtMs = nowMs;
+    this.lastAnimalSfxKey = key;
+
+    const volume = opts?.volume ?? 0.92;
+    const baseRate = opts?.rate ?? 1.0;
+    const jitter = opts?.jitter ?? 0.04;
+    const rate =
+      jitter > 0 ? baseRate * (1 + (Math.random() * 2 - 1) * jitter) : baseRate;
+
+    const nodes = this.getWebAudioNodes();
+    const buffer = this.monophonicSfxBuffers.get(key);
+    if (nodes && buffer) {
+      this.stopAnimalStampSfx(0.025);
+      try {
+        const { context: ctx, sfxGain } = nodes;
+        const src = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        src.buffer = buffer;
+        src.playbackRate.value = Math.max(0.75, Math.min(1.3, rate));
+
+        const now = ctx.currentTime;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(Math.max(0.01, volume), now + 0.008);
+
+        src.connect(gain);
+        gain.connect(sfxGain);
+
+        this.currentAnimalSfxSource = src;
+        this.currentAnimalSfxGain = gain;
+        src.onended = () => {
+          if (this.currentAnimalSfxSource === src) {
+            this.currentAnimalSfxSource = null;
+            this.currentAnimalSfxGain = null;
+          }
+          try {
+            src.disconnect();
+            gain.disconnect();
+          } catch {
+            // ignore
+          }
+        };
+        src.start(now);
+        return true;
+      } catch {
+        this.currentAnimalSfxSource = null;
+        this.currentAnimalSfxGain = null;
+      }
+    }
+
+    // Buffer not yet decoded: trigger async decode for subsequent taps and fall back cleanly
+    void this.loadMonophonicSfxKey(key);
+    this.stopAnimalStampSfx(0.02);
+    this.playSoundEffect(key, { volume, rate: baseRate, jitter });
+    return true;
   }
 
   public getWebAudioNodes(): { context: AudioContext; sfxGain: GainNode } | null {
@@ -1088,6 +1326,75 @@ export class GameAudio {
     bloop.stop(now + 0.24);
   }
 
+  private nightChimeStep = 0;
+
+  /**
+   * Gentle, soothing pentatonic bell/celesta chime when tapping the Night Mode starry sky.
+   */
+  public playNightStarChime(): void {
+    if (this.audio.isMuted()) return;
+    this.audio.unlock();
+    const nodes = this.getWebAudioNodes();
+    if (!nodes) return;
+    const { context: ctx, sfxGain } = nodes;
+    const now = ctx.currentTime;
+
+    // Warm C-major pentatonic scale (C5–C6) so repeated taps play a dreamy lullaby chime
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 880.0, 783.99];
+    const baseFreq = scale[this.nightChimeStep % scale.length];
+    this.nightChimeStep = (this.nightChimeStep + 1) % scale.length;
+
+    try {
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2600, now);
+      filter.Q.setValueAtTime(0.6, now);
+      filter.connect(sfxGain);
+
+      // Main warm bell tone
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(baseFreq, now);
+      gain1.gain.setValueAtTime(0.0001, now);
+      gain1.gain.linearRampToValueAtTime(0.18, now + 0.022);
+      gain1.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+      osc1.connect(gain1);
+      gain1.connect(filter);
+      osc1.start(now);
+      osc1.stop(now + 1.5);
+
+      // Delicate crystalline octave shimmer (very soft)
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(baseFreq * 2, now);
+      gain2.gain.setValueAtTime(0.0001, now);
+      gain2.gain.linearRampToValueAtTime(0.045, now + 0.018);
+      gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+      osc2.connect(gain2);
+      gain2.connect(filter);
+      osc2.start(now);
+      osc2.stop(now + 0.7);
+
+      // Gentle trailing fifth twinkle
+      const osc3 = ctx.createOscillator();
+      const gain3 = ctx.createGain();
+      const twinkleStart = now + 0.11;
+      osc3.type = 'sine';
+      osc3.frequency.setValueAtTime(baseFreq * 1.5, twinkleStart);
+      gain3.gain.setValueAtTime(0.0001, twinkleStart);
+      gain3.gain.linearRampToValueAtTime(0.055, twinkleStart + 0.025);
+      gain3.gain.exponentialRampToValueAtTime(0.0001, twinkleStart + 0.95);
+      osc3.connect(gain3);
+      gain3.connect(filter);
+      osc3.start(twinkleStart);
+      osc3.stop(twinkleStart + 1.0);
+    } catch {
+      // ignore WebAudio scheduling errors
+    }
+  }
+
   public setBgmDucking(ducked: boolean): void {
     this.modeDuckFactor = ducked ? 0.14 : this.bgmContext === 'menu' ? 1.0 : 0.84;
     this.applyEffectiveBgmVolume(0.28);
@@ -1124,6 +1431,10 @@ export class GameAudio {
     return this.isVoicePlaying || this.voiceQueue.length > 0;
   }
 
+  public getActiveVoiceKey(): string | null {
+    return this.currentVoiceKey;
+  }
+
   /**
    * Advances simulated voice duration during deterministic window.game.sim(seconds)
    * so headless tests never stall waiting on real-time audio events.
@@ -1135,12 +1446,14 @@ export class GameAudio {
       if (this.simRemainingSec <= 0) {
         this.simRemainingSec = 0;
         if (this.voiceQueue.length > 0) {
-          this.voiceQueue.shift();
+          const next = this.voiceQueue.shift();
+          this.currentVoiceKey = next?.key ?? null;
           this.simRemainingSec = this.voiceQueue.length > 0 ? 1.2 : 0;
         }
         if (this.voiceQueue.length === 0) {
           this.clearTimers();
           this.isVoicePlaying = false;
+          this.currentVoiceKey = null;
           this.setVoiceDucking(false);
         }
       }
@@ -1188,16 +1501,30 @@ export class GameAudio {
 
     const token = ++this.playbackToken;
     this.isVoicePlaying = true;
+    this.currentVoiceKey = next.key;
     this.clearTimers();
     this.setVoiceDucking(true);
 
     const finish = () => {
       if (token !== this.playbackToken) return;
       this.clearTimers();
+      if (this.currentHtmlAudio) {
+        try {
+          this.currentHtmlAudio.onended = null;
+          this.currentHtmlAudio.onerror = null;
+          this.currentHtmlAudio.onloadedmetadata = null;
+          if (!this.currentHtmlAudio.paused) {
+            this.currentHtmlAudio.pause();
+          }
+        } catch {
+          // ignore
+        }
+      }
       this.currentVoiceSource = null;
       this.currentHtmlAudio = null;
       this.currentUtterance = null;
       this.isVoicePlaying = false;
+      this.currentVoiceKey = null;
       this.simRemainingSec = 0;
 
       if (this.voiceQueue.length > 0 && !this.audio.isMuted()) {
@@ -1243,7 +1570,7 @@ export class GameAudio {
         this.currentVoiceSource = src;
         const durationSec = Math.max(0.4, buffer.duration || 1.4);
         this.simRemainingSec = durationSec;
-        this.fallbackTimerId = setTimeout(finish, Math.ceil(durationSec * 1000) + 450);
+        this.fallbackTimerId = setTimeout(finish, Math.ceil(durationSec * 1000) + 600);
         src.start(0);
         return;
       } catch {
@@ -1258,13 +1585,24 @@ export class GameAudio {
         const el = new Audio(manifestUrl);
         el.volume = 0.95;
         this.currentHtmlAudio = el;
-        this.simRemainingSec = 1.4;
+        this.simRemainingSec = 2.0;
+        el.onloadedmetadata = () => {
+          if (token !== this.playbackToken) return;
+          if (Number.isFinite(el.duration) && el.duration > 0) {
+            this.simRemainingSec = el.duration;
+            if (this.fallbackTimerId !== null) {
+              clearTimeout(this.fallbackTimerId);
+            }
+            this.fallbackTimerId = setTimeout(finish, Math.ceil(el.duration * 1000) + 1500);
+          }
+        };
         el.onended = () => finish();
         el.onerror = () => {
           if (token !== this.playbackToken) return;
           finish();
         };
-        this.fallbackTimerId = setTimeout(finish, 4500);
+        // Generous initial safety timeout (20s) so long storybook narrations are never cut off
+        this.fallbackTimerId = setTimeout(finish, 20000);
         const playPromise = el.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch(() => {
@@ -1317,9 +1655,11 @@ export class GameAudio {
    * Only call when exiting to home screen, muting audio, or disposing.
    */
   public stopVoice(): void {
+    this.stopAnimalStampSfx(0.02);
     this.playbackToken += 1;
     this.voiceQueue = [];
     this.isVoicePlaying = false;
+    this.currentVoiceKey = null;
     this.simRemainingSec = 0;
     this.clearTimers();
     this.setVoiceDucking(false);
@@ -1338,6 +1678,7 @@ export class GameAudio {
       try {
         this.currentHtmlAudio.onended = null;
         this.currentHtmlAudio.onerror = null;
+        this.currentHtmlAudio.onloadedmetadata = null;
         this.currentHtmlAudio.pause();
         this.currentHtmlAudio.currentTime = 0;
       } catch {
@@ -1361,6 +1702,10 @@ export class GameAudio {
 
   public isMuted(): boolean {
     return this.audio.isMuted();
+  }
+
+  public isUnlocked(): boolean {
+    return this.bgmUnlocked;
   }
 
   public toggleMute(): boolean {

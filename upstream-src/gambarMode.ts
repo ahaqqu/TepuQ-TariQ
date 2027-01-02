@@ -208,8 +208,12 @@ export class GambarMode {
     const sidePad = compact ? 12 : 22;
 
     const bannerH = compact ? 42 : 52;
-    const bannerW = Math.min(w - sidePad * 2 - 140, compact ? 250 : 380);
-    const bannerY = compact ? 12 : 18;
+    const bannerY = this.isPortrait
+      ? this.hudBottom + 4
+      : Math.max(compact ? 12 : 18, this.hudBottom - bannerH - (compact ? 6 : 12));
+    const bannerW = this.isPortrait
+      ? Math.min(w - sidePad * 2, 320)
+      : Math.min(w - sidePad * 2 - 220, compact ? 250 : 380);
     this.bannerRect = {
       x: Math.max(sidePad, (w - bannerW) / 2),
       y: bannerY,
@@ -217,8 +221,8 @@ export class GambarMode {
       h: bannerH,
     };
 
-    const contentTop = Math.max(this.hudBottom, this.bannerRect.y + this.bannerRect.h + 10);
-    const bottomPad = compact ? 10 : 18;
+    const contentTop = Math.max(this.hudBottom, this.bannerRect.y + this.bannerRect.h + 8);
+    const bottomPad = this.isPortrait ? 26 : compact ? 16 : 18;
 
     this.brushRects = [];
     this.stampRects = [];
